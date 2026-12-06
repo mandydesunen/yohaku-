@@ -61,7 +61,52 @@ nav button {
 nav button.active { color:var(--sage); font-weight:700; }
 .page { display:none; }
 .page.active { display:block; }
-.empty { padding:30px 10px; text-align:center; color:#858477; font-size:13px; }
+.empty { padding:25px 10px; text-align:center; color:#858477; font-size:13px; }
+
+.form-group { margin:17px 0; }
+.form-group label {
+  display:block; font-size:13px; font-weight:600;
+  margin-bottom:7px;
+}
+.form-group input, .form-group select, .form-group textarea {
+  width:100%; padding:13px; border:1px solid #e5dfd4;
+  border-radius:11px; background:#FCFBF8;
+  color:var(--charcoal); font-size:16px;
+  font-family:inherit;
+}
+.form-group textarea { min-height:85px; resize:vertical; }
+.time-row { display:flex; gap:10px; }
+.time-row > div { flex:1; min-width:0; }
+.primary {
+  width:100%; border:0; border-radius:12px;
+  background:var(--sage); color:white;
+  padding:15px; font-size:14px; font-weight:650;
+  margin-top:12px;
+}
+.secondary {
+  width:100%; border:1px solid var(--beige);
+  border-radius:12px; background:transparent;
+  color:var(--charcoal); padding:13px;
+  font-size:13px; margin-top:9px;
+}
+.schedule-item {
+  background:var(--ivory); border-radius:13px;
+  padding:15px; margin:12px 0;
+}
+.schedule-date { font-size:11px; color:var(--sage); }
+.schedule-title { font-size:15px; font-weight:650; margin:7px 0; }
+.schedule-detail { font-size:12px; color:#77766D; line-height:1.7; }
+.schedule-actions { display:flex; gap:8px; margin-top:12px; }
+.schedule-actions button {
+  flex:1; border:0; border-radius:9px;
+  padding:10px 5px; font-size:11px;
+  background:white; color:var(--sage);
+}
+.schedule-actions .delete { color:#a17d70; }
+.back {
+  border:0; background:none; color:var(--sage);
+  font-size:13px; padding:5px 0 15px;
+}
 </style>
 </head>
 <body>
@@ -80,12 +125,12 @@ nav button.active { color:var(--sage); font-weight:700; }
       <h2>MY TIME</h2><span class="tag">予定をつくる</span>
     </div>
     <div class="description">自分のための時間を、先に確保しよう。</div>
-    <div class="preview">
-      <small>今週の予定</small>
+    <div class="preview" id="myTimePreview">
+      <small>これからの予定</small>
       <strong>自分の時間をつくってみよう</strong>
       <p>散歩、読書、何もしない時間も。</p>
     </div>
-    <button class="action" onclick="showPage('record',document.querySelectorAll('nav button')[1])">体験を記録する　›</button>
+    <button class="action" onclick="showPage('mytime')">予定を確認・登録する　›</button>
   </div>
 
   <div class="card">
@@ -114,16 +159,106 @@ nav button.active { color:var(--sage); font-weight:700; }
   </div>
 </section>
 
+<section id="mytime" class="page">
+  <button class="back" onclick="showPage('discover')">‹ Discoverに戻る</button>
+  <h1>MY TIME</h1>
+  <div class="subtitle">自分のための時間を、予定にしてみよう。</div>
+
+  <div class="card">
+    <h2>新しい予定</h2>
+    <form id="scheduleForm">
+      <div class="form-group">
+        <label for="scheduleTitle">何をする？</label>
+        <input id="scheduleTitle" type="text" placeholder="例：公園を散歩する" required>
+      </div>
+      <div class="form-group">
+        <label for="scheduleDate">日付</label>
+        <input id="scheduleDate" type="date" required>
+      </div>
+      <div class="form-group">
+        <label>時間</label>
+        <div class="time-row">
+          <div>
+            <label for="startTime">開始</label>
+            <input id="startTime" type="time" value="10:00" required>
+          </div>
+          <div>
+            <label for="endTime">終了</label>
+            <input id="endTime" type="time" value="11:00" required>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="schedulePlace">場所</label>
+        <select id="schedulePlace">
+          <option value="自宅">自宅</option>
+          <option value="屋外">屋外</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="scheduleMemo">メモ（任意）</label>
+        <textarea id="scheduleMemo" placeholder="持ち物や、やってみたいことなど"></textarea>
+      </div>
+      <button class="primary" type="submit">予定を登録する</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>これからの予定</h2>
+    <div id="scheduleList"></div>
+  </div>
+</section>
+
 <section id="record" class="page">
   <h1>Record</h1>
   <div class="subtitle">今日の体験を、残しておこう。</div>
-  <div class="card"><div class="empty">体験の記録機能はこれから追加します。</div></div>
+  <div class="card">
+    <form id="recordForm">
+      <div class="form-group">
+        <label for="recordTitle">何をした？</label>
+        <input id="recordTitle" type="text" placeholder="例：公園を散歩した" required>
+      </div>
+      <div class="form-group">
+        <label for="recordDate">日付</label>
+        <input id="recordDate" type="date" required>
+      </div>
+      <div class="form-group">
+        <label for="recordDuration">所要時間</label>
+        <select id="recordDuration">
+          <option value="">選択しない</option>
+          <option>15分未満</option>
+          <option>15〜30分</option>
+          <option>30〜60分</option>
+          <option>1〜2時間</option>
+          <option>半日以上</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="recordMood">どんな気分だった？</label>
+        <select id="recordMood">
+          <option value="">選択しない</option>
+          <option>とてもよかった</option>
+          <option>よかった</option>
+          <option>ふつう</option>
+          <option>少し疲れた</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="recordMemo">感想・気づき</label>
+        <textarea id="recordMemo" placeholder="感じたことを自由に残そう"></textarea>
+      </div>
+      <button class="primary" type="submit">記録を保存する</button>
+    </form>
+  </div>
 </section>
 
 <section id="reflect" class="page">
   <h1>Reflect</h1>
   <div class="subtitle">自分の日常を、振り返る。</div>
-  <div class="card"><div class="empty">日々の体験や気分の変化がここに集まります。</div></div>
+  <div class="card">
+    <div id="recordList" class="empty">日々の体験や気分の変化がここに集まります。</div>
+  </div>
 </section>
 
 <section id="mypage" class="page">
@@ -150,7 +285,10 @@ const activities = [
   {level:"挑戦・半日",title:"初めての料理に挑戦する",desc:"新しいお気に入りが見つかるかも。"},
   {level:"挑戦・半日",title:"自然の中でハイキング",desc:"少し遠くまで足を伸ばしてみよう。"}
 ];
+
 let lastIndex = 0;
+let pendingScheduleId = null;
+
 function changeRandom() {
   let next;
   do {
@@ -162,12 +300,179 @@ function changeRandom() {
   document.getElementById("randomTitle").textContent = a.title;
   document.getElementById("randomDescription").textContent = a.desc;
 }
+
 function showPage(id,button) {
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   document.getElementById(id).classList.add("active");
   document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-  button.classList.add("active");
+  if (button) button.classList.add("active");
+  if (id === "mytime") renderSchedules();
+  if (id === "reflect") renderRecords();
 }
+
+function loadData(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || []; }
+  catch(e) { return []; }
+}
+function saveData(key,data) {
+  localStorage.setItem(key,JSON.stringify(data));
+}
+function escapeHTML(value) {
+  return String(value || "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+function formatDate(date) {
+  const d = new Date(date + "T00:00:00");
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+}
+
+function renderSchedules() {
+  const schedules = loadData("yohakuSchedules")
+    .sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+
+  const list = document.getElementById("scheduleList");
+  if (!schedules.length) {
+    list.innerHTML = '<div class="empty">まだ予定はありません。<br>自分のための時間をつくってみよう。</div>';
+  } else {
+    list.innerHTML = schedules.map(s => `
+      <div class="schedule-item">
+        <div class="schedule-date">${formatDate(s.date)}　${escapeHTML(s.start)}〜${escapeHTML(s.end)}</div>
+        <div class="schedule-title">${escapeHTML(s.title)}</div>
+        <div class="schedule-detail">場所：${escapeHTML(s.place)}${s.memo ? "<br>メモ："+escapeHTML(s.memo) : ""}</div>
+        <div class="schedule-actions">
+          <button onclick="completeSchedule('${s.id}')">実施して記録する</button>
+          <button class="delete" onclick="deleteSchedule('${s.id}')">削除</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  renderPreview(schedules);
+}
+
+function renderPreview(schedules) {
+  const preview = document.getElementById("myTimePreview");
+  const today = new Date().toISOString().slice(0,10);
+  const upcoming = schedules.filter(s => s.date >= today);
+
+  if (!upcoming.length) {
+    preview.innerHTML = '<small>これからの予定</small><strong>自分の時間をつくってみよう</strong><p>散歩、読書、何もしない時間も。</p>';
+    return;
+  }
+
+  const s = upcoming[0];
+  preview.innerHTML = `
+    <small>次の予定　${formatDate(s.date)}</small>
+    <strong>${escapeHTML(s.title)}</strong>
+    <p>${escapeHTML(s.start)}〜${escapeHTML(s.end)} ・ ${escapeHTML(s.place)}</p>
+  `;
+}
+
+document.getElementById("scheduleForm").addEventListener("submit",function(e) {
+  e.preventDefault();
+
+  const date = document.getElementById("scheduleDate").value;
+  const start = document.getElementById("startTime").value;
+  const end = document.getElementById("endTime").value;
+
+  if (end <= start) {
+    alert("終了時刻は開始時刻より後に設定してね。");
+    return;
+  }
+
+  const schedules = loadData("yohakuSchedules");
+  schedules.push({
+    id:Date.now().toString(),
+    title:document.getElementById("scheduleTitle").value.trim(),
+    date,
+    start,
+    end,
+    place:document.getElementById("schedulePlace").value,
+    memo:document.getElementById("scheduleMemo").value.trim()
+  });
+
+  saveData("yohakuSchedules",schedules);
+  this.reset();
+  document.getElementById("scheduleDate").value = new Date().toISOString().slice(0,10);
+  document.getElementById("startTime").value = "10:00";
+  document.getElementById("endTime").value = "11:00";
+  renderSchedules();
+  alert("予定を登録したよ！");
+});
+
+function deleteSchedule(id) {
+  if (!confirm("この予定を削除する？")) return;
+  const schedules = loadData("yohakuSchedules").filter(s=>s.id !== id);
+  saveData("yohakuSchedules",schedules);
+  renderSchedules();
+}
+
+function completeSchedule(id) {
+  const schedules = loadData("yohakuSchedules");
+  const s = schedules.find(item=>item.id === id);
+  if (!s) return;
+
+  pendingScheduleId = id;
+  document.getElementById("recordTitle").value = s.title;
+  document.getElementById("recordDate").value = s.date;
+  document.getElementById("recordMemo").value = s.memo || "";
+  showPage("record",document.querySelectorAll("nav button")[1]);
+}
+
+document.getElementById("recordForm").addEventListener("submit",function(e) {
+  e.preventDefault();
+
+  const records = loadData("yohakuRecords");
+  records.push({
+    title:document.getElementById("recordTitle").value.trim(),
+    date:document.getElementById("recordDate").value,
+    duration:document.getElementById("recordDuration").value,
+    mood:document.getElementById("recordMood").value,
+    memo:document.getElementById("recordMemo").value.trim()
+  });
+  saveData("yohakuRecords",records);
+
+  if (pendingScheduleId) {
+    const schedules = loadData("yohakuSchedules").filter(s=>s.id !== pendingScheduleId);
+    saveData("yohakuSchedules",schedules);
+    pendingScheduleId = null;
+  }
+
+  this.reset();
+  document.getElementById("recordDate").value = new Date().toISOString().slice(0,10);
+  alert("体験を記録したよ！");
+  showPage("reflect",document.querySelectorAll("nav button")[2]);
+});
+
+function renderRecords() {
+  const records = loadData("yohakuRecords").sort((a,b)=>b.date.localeCompare(a.date));
+  const list = document.getElementById("recordList");
+
+  if (!records.length) {
+    list.className = "empty";
+    list.textContent = "まだ記録はありません。体験を残してみよう。";
+    return;
+  }
+
+  list.className = "";
+  list.innerHTML = records.map(r=>`
+    <div class="schedule-item">
+      <div class="schedule-date">${formatDate(r.date)}</div>
+      <div class="schedule-title">${escapeHTML(r.title)}</div>
+      <div class="schedule-detail">
+        ${r.duration ? "所要時間："+escapeHTML(r.duration)+"<br>" : ""}
+        ${r.mood ? "気分："+escapeHTML(r.mood)+"<br>" : ""}
+        ${r.memo ? escapeHTML(r.memo) : ""}
+      </div>
+    </div>
+  `).join("");
+}
+
+const today = new Date().toISOString().slice(0,10);
+document.getElementById("scheduleDate").value = today;
+document.getElementById("recordDate").value = today;
+renderSchedules();
 </script>
 </body>
 </html>
