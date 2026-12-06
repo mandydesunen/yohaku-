@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YOHaku</title>
+<style>
+:root {
+  --ivory:#F5F1E8;
+  --sage:#78917B;
+  --sand:#B98F69;
+  --beige:#D9CBB7;
+  --charcoal:#45483F;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--ivory);
+  color:var(--charcoal);
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+}
+header {
+  padding:30px 22px 18px;
+}
+.logo { font-size:27px; font-weight:600; letter-spacing:2px; }
+.tagline { color:var(--sage); font-size:12px; margin-top:5px; }
+main { padding:8px 18px 100px; max-width:650px; margin:auto; }
+h1 { font-size:23px; font-weight:500; margin:12px 0 7px; }
+.subtitle { font-size:13px; color:#858477; margin-bottom:23px; }
+.card {
+  background:#fff;
+  border-radius:18px;
+  padding:19px;
+  margin-bottom:16px;
+  box-shadow:0 3px 12px rgba(69,72,63,.04);
+}
+.card-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.card h2 { font-size:18px; letter-spacing:1px; margin:0; }
+.tag {
+  color:var(--sage);
+  background:#EDF1EA;
+  padding:5px 10px;
+  border-radius:20px;
+  font-size:10px;
+}
+.description { font-size:12px; color:#858477; margin:10px 0 15px; }
+.preview {
+  background:var(--ivory);
+  padding:14px;
+  border-radius:12px;
+}
+.preview small { color:#858477; font-size:11px; }
+.preview strong { display:block; font-size:14px; margin-top:5px; }
+.link {
+  text-align:right;
+  color:var(--sage);
+  font-size:12px;
+  margin-top:13px;
+  font-weight:600;
+}
+nav {
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:rgba(255,255,255,.96);
+  display:flex;
+  justify-content:space-around;
+  padding:13px 4px max(13px,env(safe-area-inset-bottom));
+  border-top:1px solid #eee9df;
+}
+nav button {
+  border:0;
+  background:none;
+  color:#99988e;
+  font-size:11px;
+  padding:5px;
+}
+nav button.active { color:var(--sage); font-weight:700; }
+.page { display:none; }
+.page.active { display:block; }
+.empty { padding:35px 10px; text-align:center; color:#858477; font-size:13px; }
+button { cursor:pointer; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">YOHaku</div>
+  <div class="tagline">日常に、余白と発見を。</div>
+</header>
+
+<main>
+<section id="discover" class="page active">
+  <h1>今日は、どんな余白を？</h1>
+  <div class="subtitle">自分の時間を、少しだけ豊かに。</div>
+
+  <div class="card">
+    <div class="card-top">
+      <h2>MY TIME</h2>
+      <span class="tag">予定をつくる</span>
+    </div>
+    <div class="description">自分のための時間を、先に確保しよう。</div>
+    <div class="preview">
+      <small>今週の予定</small>
+      <strong>土曜日 10:00〜 散歩</strong>
+    </div>
+    <div class="link">予定を見る　›</div>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <h2>RANDOM</h2>
+      <span class="tag">新しい発見</span>
+    </div>
+    <div class="description">いつもと少し違う過ごし方を見つけよう。</div>
+    <div class="preview">
+      <small>気軽に・15分</small>
+      <strong>いつもと違う道で帰ってみる</strong>
+      <small>小さな発見があるかもしれません。</small>
+    </div>
+    <div class="link">ほかの体験を見る　›</div>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <h2>LOCAL</h2>
+      <span class="tag">地域の発見</span>
+    </div>
+    <div class="description">近くで開催されるイベントを見つけよう。</div>
+    <div class="preview">
+      <small>地域のイベント</small>
+      <strong>現在イベント情報はありません</strong>
+    </div>
+    <div class="link">地域の情報を見る　›</div>
+  </div>
+</section>
+
+<section id="record" class="page">
+  <h1>Record</h1>
+  <div class="subtitle">今日の体験を、残しておこう。</div>
+  <div class="card">
+    <div class="empty">これから体験の記録を追加できるようにします。</div>
+  </div>
+</section>
+
+<section id="reflect" class="page">
+  <h1>Reflect</h1>
+  <div class="subtitle">自分の日常を、振り返る。</div>
+  <div class="card">
+    <div class="empty">ここに日々の体験や気分の変化が集まります。</div>
+  </div>
+</section>
+
+<section id="mypage" class="page">
+  <h1>My Page</h1>
+  <div class="subtitle">自分らしい余白を設定しよう。</div>
+  <div class="card">
+    <div class="empty">興味や地域などの設定をここに追加します。</div>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button class="active" onclick="showPage('discover',this)">⌂<br>Discover</button>
+  <button onclick="showPage('record',this)">＋<br>Record</button>
+  <button onclick="showPage('reflect',this)">◷<br>Reflect</button>
+  <button onclick="showPage('mypage',this)">○<br>My Page</button>
+</nav>
+
+<script>
+function showPage(id,button) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  button.classList.add('active');
+}
+</script>
+</body>
+</html>
