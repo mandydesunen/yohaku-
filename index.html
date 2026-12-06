@@ -3,7 +3,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YOHaku</title>
 <style>
 :root {
@@ -20,76 +20,51 @@ body {
   color:var(--charcoal);
   font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
 }
-header {
-  padding:30px 22px 18px;
-}
-.logo { font-size:27px; font-weight:600; letter-spacing:2px; }
+header { padding:28px 22px 15px; }
+.logo { font-size:27px; font-weight:650; letter-spacing:2px; }
 .tagline { color:var(--sage); font-size:12px; margin-top:5px; }
-main { padding:8px 18px 100px; max-width:650px; margin:auto; }
+main { max-width:650px; margin:auto; padding:8px 18px 105px; }
 h1 { font-size:23px; font-weight:500; margin:12px 0 7px; }
 .subtitle { font-size:13px; color:#858477; margin-bottom:23px; }
 .card {
-  background:#fff;
-  border-radius:18px;
-  padding:19px;
-  margin-bottom:16px;
-  box-shadow:0 3px 12px rgba(69,72,63,.04);
+  background:white; border-radius:19px;
+  padding:19px; margin-bottom:16px;
+  box-shadow:0 3px 12px #45483F08;
 }
-.card-top {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-}
+.card-top { display:flex; align-items:center; justify-content:space-between; }
 .card h2 { font-size:18px; letter-spacing:1px; margin:0; }
 .tag {
-  color:var(--sage);
-  background:#EDF1EA;
-  padding:5px 10px;
-  border-radius:20px;
-  font-size:10px;
+  color:var(--sage); background:#EDF1EA;
+  padding:5px 10px; border-radius:20px; font-size:10px;
 }
 .description { font-size:12px; color:#858477; margin:10px 0 15px; }
-.preview {
-  background:var(--ivory);
-  padding:14px;
-  border-radius:12px;
-}
+.preview { background:var(--ivory); padding:15px; border-radius:13px; }
 .preview small { color:#858477; font-size:11px; }
-.preview strong { display:block; font-size:14px; margin-top:5px; }
-.link {
-  text-align:right;
-  color:var(--sage);
-  font-size:12px;
-  margin-top:13px;
-  font-weight:600;
+.preview strong { display:block; font-size:14px; margin:6px 0; }
+.preview p { font-size:12px; color:#77766D; margin:5px 0 0; }
+.action {
+  border:0; background:none; color:var(--sage);
+  font-size:12px; font-weight:650; padding:12px 0 0;
 }
+.action:active { opacity:.6; }
 nav {
-  position:fixed;
-  bottom:0;
-  left:0;
-  right:0;
-  background:rgba(255,255,255,.96);
-  display:flex;
+  position:fixed; bottom:0; left:0; right:0;
+  background:#FFFFFFF5; display:flex;
   justify-content:space-around;
-  padding:13px 4px max(13px,env(safe-area-inset-bottom));
+  padding:12px 4px max(12px,env(safe-area-inset-bottom));
   border-top:1px solid #eee9df;
 }
 nav button {
-  border:0;
-  background:none;
-  color:#99988e;
-  font-size:11px;
-  padding:5px;
+  border:0; background:none; color:#99988e;
+  font-size:11px; padding:5px; line-height:1.8;
 }
 nav button.active { color:var(--sage); font-weight:700; }
 .page { display:none; }
 .page.active { display:block; }
-.empty { padding:35px 10px; text-align:center; color:#858477; font-size:13px; }
-button { cursor:pointer; }
+.empty { padding:30px 10px; text-align:center; color:#858477; font-size:13px; }
 </style>
 </head>
 <body>
-
 <header>
   <div class="logo">YOHaku</div>
   <div class="tagline">日常に、余白と発見を。</div>
@@ -102,67 +77,59 @@ button { cursor:pointer; }
 
   <div class="card">
     <div class="card-top">
-      <h2>MY TIME</h2>
-      <span class="tag">予定をつくる</span>
+      <h2>MY TIME</h2><span class="tag">予定をつくる</span>
     </div>
     <div class="description">自分のための時間を、先に確保しよう。</div>
     <div class="preview">
       <small>今週の予定</small>
-      <strong>土曜日 10:00〜 散歩</strong>
+      <strong>自分の時間をつくってみよう</strong>
+      <p>散歩、読書、何もしない時間も。</p>
     </div>
-    <div class="link">予定を見る　›</div>
+    <button class="action" onclick="showPage('record',document.querySelectorAll('nav button')[1])">体験を記録する　›</button>
   </div>
 
   <div class="card">
     <div class="card-top">
-      <h2>RANDOM</h2>
-      <span class="tag">新しい発見</span>
+      <h2>RANDOM</h2><span class="tag">新しい発見</span>
     </div>
     <div class="description">いつもと少し違う過ごし方を見つけよう。</div>
     <div class="preview">
-      <small>気軽に・15分</small>
-      <strong>いつもと違う道で帰ってみる</strong>
-      <small>小さな発見があるかもしれません。</small>
+      <small id="randomLevel">気軽に・15分</small>
+      <strong id="randomTitle">いつもと違う道で帰ってみる</strong>
+      <p id="randomDescription">小さな発見があるかもしれません。</p>
     </div>
-    <div class="link">ほかの体験を見る　›</div>
+    <button class="action" onclick="changeRandom()">↻ 別の体験を見る</button>
   </div>
 
   <div class="card">
     <div class="card-top">
-      <h2>LOCAL</h2>
-      <span class="tag">地域の発見</span>
+      <h2>LOCAL</h2><span class="tag">地域の発見</span>
     </div>
     <div class="description">近くで開催されるイベントを見つけよう。</div>
     <div class="preview">
       <small>地域のイベント</small>
       <strong>現在イベント情報はありません</strong>
+      <p>地域を設定すると、近くのイベントを探せるようになります。</p>
     </div>
-    <div class="link">地域の情報を見る　›</div>
   </div>
 </section>
 
 <section id="record" class="page">
   <h1>Record</h1>
   <div class="subtitle">今日の体験を、残しておこう。</div>
-  <div class="card">
-    <div class="empty">これから体験の記録を追加できるようにします。</div>
-  </div>
+  <div class="card"><div class="empty">体験の記録機能はこれから追加します。</div></div>
 </section>
 
 <section id="reflect" class="page">
   <h1>Reflect</h1>
   <div class="subtitle">自分の日常を、振り返る。</div>
-  <div class="card">
-    <div class="empty">ここに日々の体験や気分の変化が集まります。</div>
-  </div>
+  <div class="card"><div class="empty">日々の体験や気分の変化がここに集まります。</div></div>
 </section>
 
 <section id="mypage" class="page">
   <h1>My Page</h1>
   <div class="subtitle">自分らしい余白を設定しよう。</div>
-  <div class="card">
-    <div class="empty">興味や地域などの設定をここに追加します。</div>
-  </div>
+  <div class="card"><div class="empty">興味や地域などの設定を追加予定です。</div></div>
 </section>
 </main>
 
@@ -174,11 +141,32 @@ button { cursor:pointer; }
 </nav>
 
 <script>
+const activities = [
+  {level:"気軽に・15分",title:"いつもと違う道で帰ってみる",desc:"小さな発見があるかもしれません。"},
+  {level:"気軽に・20分",title:"お気に入りの本を10ページ読む",desc:"スマホを置いて、物語に浸ってみよう。"},
+  {level:"気軽に・10分",title:"手書きで今日の気分を残す",desc:"短い言葉でも、立派な記録です。"},
+  {level:"お出かけ・60分",title:"近くの公園をゆっくり歩く",desc:"季節の変化を探してみよう。"},
+  {level:"お出かけ・90分",title:"行ったことのない喫茶店へ",desc:"いつもと違う場所でひと休み。"},
+  {level:"挑戦・半日",title:"初めての料理に挑戦する",desc:"新しいお気に入りが見つかるかも。"},
+  {level:"挑戦・半日",title:"自然の中でハイキング",desc:"少し遠くまで足を伸ばしてみよう。"}
+];
+let lastIndex = 0;
+function changeRandom() {
+  let next;
+  do {
+    next = Math.floor(Math.random() * activities.length);
+  } while (next === lastIndex);
+  lastIndex = next;
+  const a = activities[next];
+  document.getElementById("randomLevel").textContent = a.level;
+  document.getElementById("randomTitle").textContent = a.title;
+  document.getElementById("randomDescription").textContent = a.desc;
+}
 function showPage(id,button) {
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  button.classList.add('active');
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
 }
 </script>
 </body>
