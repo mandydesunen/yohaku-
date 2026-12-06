@@ -67,27 +67,26 @@ nav button.active { color:var(--sage); font-weight:700; }
   background:var(--sage); color:white; padding:15px;
   font-size:14px; font-weight:650; margin-top:12px;
 }
-.secondary {
-  display:block; width:100%; border:1px solid var(--beige);
-  border-radius:12px; background:transparent; color:var(--charcoal);
-  padding:13px; font-size:13px; margin-top:9px;
-}
 .schedule-item { background:var(--ivory); border-radius:13px; padding:15px; margin:12px 0; }
 .schedule-date { font-size:11px; color:var(--sage); }
 .schedule-title { font-size:15px; font-weight:650; margin:7px 0; overflow-wrap:anywhere; }
 .schedule-detail { font-size:12px; color:#77766D; line-height:1.7; overflow-wrap:anywhere; }
-.schedule-status { display:inline-block; margin-top:9px; padding:4px 9px; border-radius:20px; background:#EDF1EA; color:var(--sage); font-size:10px; }
-.schedule-status.skipped { background:#F2EAE5; color:#987767; }
 .schedule-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
 .schedule-actions button {
-  flex:1 1 30%; min-width:0; border:0; border-radius:9px;
+  flex:1 1 40%; min-width:0; border:0; border-radius:9px;
   padding:10px 5px; font-size:11px; background:white; color:var(--sage);
 }
-.schedule-actions .skip { color:#987767; }
 .schedule-actions .delete { color:#a17d70; }
 .back { border:0; background:none; color:var(--sage); font-size:13px; padding:5px 0 15px; }
-.section-heading { font-size:15px; font-weight:650; margin:22px 0 8px; }
 .helper { color:#858477; font-size:11px; line-height:1.7; margin-top:7px; }
+.mode-choice { display:grid; gap:9px; margin-bottom:12px; }
+.mode-choice label {
+  display:flex; align-items:center; gap:9px; background:var(--ivory);
+  border-radius:10px; padding:12px; font-weight:500;
+}
+.mode-choice input { width:18px; height:18px; accent-color:var(--sage); }
+#schedulePicker { margin-bottom:12px; }
+#schedulePicker[hidden] { display:none; }
 </style>
 </head>
 <body>
@@ -150,7 +149,7 @@ nav button.active { color:var(--sage); font-weight:700; }
     </form>
   </div>
   <div class="card">
-    <h2>予定・履歴</h2>
+    <h2>予定一覧</h2>
     <div id="scheduleList"></div>
   </div>
 </section>
@@ -161,11 +160,17 @@ nav button.active { color:var(--sage); font-weight:700; }
   <div class="card">
     <form id="recordForm">
       <div class="form-group">
-        <label for="recordSchedule">MY TIMEの予定から記録（任意）</label>
-        <select id="recordSchedule"><option value="">予定を選択しない（自由に記録）</option></select>
-        <div class="helper">予定を選ぶと、活動名・日付・メモが自動で入力されます。</div>
+        <label>何をした？</label>
+        <div class="mode-choice">
+          <label><input type="radio" name="recordMode" value="free" checked> 自由に記録する</label>
+          <label><input type="radio" name="recordMode" value="schedule"> MY TIMEの予定から選ぶ</label>
+        </div>
+        <div id="schedulePicker" hidden>
+          <select id="recordSchedule"><option value="">予定を選択</option></select>
+          <div class="helper">選んだ予定の内容と日付が自動で入力されます。</div>
+        </div>
+        <input id="recordTitle" type="text" placeholder="例：公園を散歩した" required>
       </div>
-      <div class="form-group"><label for="recordTitle">何をした？</label><input id="recordTitle" type="text" placeholder="例：公園を散歩した" required></div>
       <div class="form-group"><label for="recordDate">日付</label><input id="recordDate" type="date" required></div>
       <div class="form-group">
         <label for="recordDuration">所要時間</label>
@@ -177,9 +182,12 @@ nav button.active { color:var(--sage); font-weight:700; }
       <div class="form-group">
         <label for="recordMood">どんな気分だった？</label>
         <select id="recordMood">
-          <option value="">選択しない</option><option>とても心地よかった</option>
-          <option>心地よかった</option><option>ふつう</option>
-          <option>少し疲れを感じた</option><option>疲れを感じた</option>
+          <option value="">選択しない</option>
+          <option>とても心地よい</option>
+          <option>心地よい</option>
+          <option>どちらでもない</option>
+          <option>心地悪い</option>
+          <option>とても心地悪い</option>
         </select>
       </div>
       <div class="form-group"><label for="recordMemo">感想・気づき</label><textarea id="recordMemo" placeholder="感じたことを自由に残そう"></textarea></div>
@@ -254,38 +262,30 @@ function formatDate(date) {
   const parts = date.split("-");
   return `${parts[0]}年${Number(parts[1])}月${Number(parts[2])}日`;
 }
-function scheduleStatus(s) { return s.status || "planned"; }
 
 function renderSchedules() {
-  const schedules = loadData("yohakuSchedules").sort((a,b)=>(a.date+(a.start||"")).localeCompare(b.date+(b.start||"")));
-  const planned = schedules.filter(s=>scheduleStatus(s)==="planned");
-  const history = schedules.filter(s=>scheduleStatus(s)!=="planned").sort((a,b)=>(b.date+(b.start||"")).localeCompare(a.date+(a.start||"")));
+  const allSchedules = loadData("yohakuSchedules");
+  allSchedules.forEach(s=>{ if (s.status === "skipped") delete s.status; });
+  saveData("yohakuSchedules",allSchedules);
+  const schedules = allSchedules.filter(s=>!s.status || s.status==="planned")
+    .sort((a,b)=>(a.date+(a.start||"")).localeCompare(b.date+(b.start||"")));
   const list = document.getElementById("scheduleList");
-  let html = '<div class="section-heading">これからの予定</div>';
-  if (!planned.length) html += '<div class="empty">まだ予定はありません。<br>自分のための時間をつくってみよう。</div>';
-  else html += planned.map(s=>scheduleCard(s,true)).join("");
-  html += '<div class="section-heading">過去の予定</div>';
-  if (!history.length) html += '<div class="empty">実施済み・未実施の予定は、ここに残ります。</div>';
-  else html += history.map(s=>scheduleCard(s,false)).join("");
-  list.innerHTML = html;
-  renderPreview(planned);
+  if (!schedules.length) {
+    list.innerHTML = '<div class="empty">まだ予定はありません。<br>自分のための時間をつくってみよう。</div>';
+  } else {
+    list.innerHTML = schedules.map(s=>scheduleCard(s)).join("");
+  }
+  renderPreview(schedules);
 }
-function scheduleCard(s,isPlanned) {
-  const status = scheduleStatus(s);
-  const statusText = status==="completed" ? "実施済み" : status==="skipped" ? "実施しなかった" : "予定";
-  const actions = isPlanned ? `
-    <div class="schedule-actions">
-      <button onclick="completeSchedule('${s.id}')">実施して記録する</button>
-      <button class="skip" onclick="skipSchedule('${s.id}')">実施しなかった</button>
-      <button class="delete" onclick="deleteSchedule('${s.id}')">削除</button>
-    </div>` : `<span class="schedule-status ${status==="skipped"?"skipped":""}">${statusText}</span>
-      <div class="schedule-actions"><button class="delete" onclick="deleteSchedule('${s.id}')">削除</button></div>`;
+function scheduleCard(s) {
   return `<div class="schedule-item">
     <div class="schedule-date">${formatDate(s.date)}　${escapeHTML(s.start||"")}〜${escapeHTML(s.end||"")}</div>
     <div class="schedule-title">${escapeHTML(s.title)}</div>
     <div class="schedule-detail">場所：${escapeHTML(s.place||"未設定")}${s.memo?"<br>メモ："+escapeHTML(s.memo):""}</div>
-    ${isPlanned?"":actions}
-    ${isPlanned?actions:""}
+    <div class="schedule-actions">
+      <button onclick="completeSchedule('${s.id}')">実施により記録</button>
+      <button class="delete" onclick="deleteSchedule('${s.id}')">実施せず・削除</button>
+    </div>
   </div>`;
 }
 function renderPreview(planned) {
@@ -319,25 +319,17 @@ document.getElementById("scheduleForm").addEventListener("submit",function(e) {
   alert("予定を登録したよ！");
 });
 function deleteSchedule(id) {
-  if (!confirm("この予定を削除する？\n削除すると履歴にも残りません。")) return;
+  if (!confirm("実施せず、この予定を削除する？\n予定一覧から削除されます。")) return;
   saveData("yohakuSchedules",loadData("yohakuSchedules").filter(s=>s.id!==id));
   renderSchedules();
   renderScheduleChoices();
-}
-function skipSchedule(id) {
-  const schedules = loadData("yohakuSchedules");
-  const s = schedules.find(item=>item.id===id);
-  if (!s || !confirm("この予定を「実施しなかった」として履歴に残す？")) return;
-  s.status = "skipped";
-  s.updatedAt = new Date().toISOString();
-  saveData("yohakuSchedules",schedules);
-  renderSchedules();
-  alert("未実施として履歴に残したよ。");
 }
 function completeSchedule(id) {
   const s = loadData("yohakuSchedules").find(item=>item.id===id);
   if (!s) return;
   pendingScheduleId = id;
+  document.querySelector('input[name="recordMode"][value="schedule"]').checked = true;
+  document.getElementById("schedulePicker").hidden = false;
   document.getElementById("recordSchedule").value = id;
   fillRecordFromSchedule(s);
   showPage("record",document.querySelectorAll("nav button")[1]);
@@ -345,8 +337,8 @@ function completeSchedule(id) {
 function renderScheduleChoices() {
   const select = document.getElementById("recordSchedule");
   const current = pendingScheduleId || select.value;
-  const planned = loadData("yohakuSchedules").filter(s=>scheduleStatus(s)==="planned");
-  select.innerHTML = '<option value="">予定を選択しない（自由に記録）</option>' +
+  const planned = loadData("yohakuSchedules").filter(s=>!s.status || s.status==="planned");
+  select.innerHTML = '<option value="">予定を選択</option>' +
     planned.map(s=>`<option value="${escapeHTML(s.id)}">${escapeHTML(formatDate(s.date)+"："+s.title)}</option>`).join("");
   if (current && planned.some(s=>s.id===current)) select.value = current;
 }
@@ -355,6 +347,14 @@ function fillRecordFromSchedule(s) {
   document.getElementById("recordDate").value = s.date || localToday();
   document.getElementById("recordMemo").value = s.memo || "";
 }
+document.querySelectorAll('input[name="recordMode"]').forEach(radio=>radio.addEventListener("change",function() {
+  const useSchedule = this.value === "schedule";
+  document.getElementById("schedulePicker").hidden = !useSchedule;
+  if (!useSchedule) {
+    pendingScheduleId = null;
+    document.getElementById("recordSchedule").value = "";
+  }
+}));
 document.getElementById("recordSchedule").addEventListener("change",function() {
   pendingScheduleId = this.value || null;
   if (pendingScheduleId) {
@@ -366,6 +366,8 @@ document.getElementById("recordForm").addEventListener("submit",function(e) {
   e.preventDefault();
   const title = document.getElementById("recordTitle").value.trim();
   if (!title) { alert("活動内容を入力してね。"); return; }
+  const mode = document.querySelector('input[name="recordMode"]:checked').value;
+  if (mode === "schedule" && !pendingScheduleId) { alert("MY TIMEの予定を選択してね。"); return; }
   const records = loadData("yohakuRecords");
   const recordId = Date.now().toString();
   records.push({
@@ -377,13 +379,13 @@ document.getElementById("recordForm").addEventListener("submit",function(e) {
   });
   saveData("yohakuRecords",records);
   if (pendingScheduleId) {
-    const schedules = loadData("yohakuSchedules");
-    const s = schedules.find(item=>item.id===pendingScheduleId);
-    if (s) { s.status="completed"; s.recordId=recordId; s.completedAt=new Date().toISOString(); }
+    const schedules = loadData("yohakuSchedules").filter(item=>item.id!==pendingScheduleId);
     saveData("yohakuSchedules",schedules);
   }
   pendingScheduleId = null;
   this.reset();
+  document.querySelector('input[name="recordMode"][value="free"]').checked = true;
+  document.getElementById("schedulePicker").hidden = true;
   document.getElementById("recordSchedule").value = "";
   document.getElementById("recordDate").value = localToday();
   alert("体験を記録したよ！");
@@ -409,6 +411,7 @@ function renderRecords() {
 }
 document.getElementById("scheduleDate").value = localToday();
 document.getElementById("recordDate").value = localToday();
+document.getElementById("schedulePicker").hidden = true;
 renderSchedules();
 </script>
 </body>
