@@ -96,20 +96,45 @@ nav button.active { color:var(--sage); font-weight:700; }
   border-radius:11px; padding:12px 8px; font-size:12px;
 }
 .choice.selected { background:#EDF1EA; border-color:var(--sage); color:var(--sage); font-weight:700; }
-.photo-preview { display:flex; justify-content:center; margin-top:12px; }
-.photo-box { position:relative; width:100%; max-width:190px; aspect-ratio:1; border-radius:12px; overflow:hidden; background:var(--ivory); }
+
+/* 写真表示 */
+.photo-preview {
+  display:flex; justify-content:center; align-items:center;
+  width:100%; margin-top:12px;
+}
+.photo-box {
+  position:relative; width:100%; max-width:190px;
+  aspect-ratio:1; border-radius:12px; overflow:hidden;
+  background:var(--ivory);
+}
 .photo-box img { width:100%; height:100%; object-fit:cover; }
 .photo-box button {
   position:absolute; top:7px; right:7px; border:0; border-radius:50%;
   width:28px; height:28px; background:#45483FCC; color:white; font-size:18px;
 }
 .photo-add {
-  display:flex; align-items:center; justify-content:center;
-  width:100%; min-height:65px; text-align:center;
-  border:1px dashed var(--beige); border-radius:11px;
-  color:var(--sage); font-size:13px; background:#FCFBF8;
-  margin-top:10px;
+  display:flex !important;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  width:100%;
+  min-height:120px;
+  padding:20px;
+  margin:10px auto 0;
+  border:1px dashed var(--beige);
+  border-radius:11px;
+  color:var(--sage);
+  font-size:14px;
+  line-height:1.5;
+  background:#FCFBF8;
+  cursor:pointer;
 }
+/* 重要：標準のファイル入力欄は完全に非表示 */
+#photoInput[hidden] {
+  display:none !important;
+}
+.photo-add.hidden { display:none !important; }
+
 .record-row {
   display:flex; align-items:center; gap:12px; padding:12px 0;
   border-bottom:1px solid #eee9df; cursor:pointer;
@@ -391,6 +416,7 @@ recordScheduleSelect.addEventListener("change",()=>{
   else pendingScheduleId=null;
 });
 
+/* 写真はIndexedDBに保存し、localStorageを圧迫しない */
 function openPhotoDB() {
   if(!("indexedDB" in window)) return Promise.reject(new Error("このブラウザでは写真保存に対応していません。"));
   if(!dbPromise) dbPromise=new Promise((resolve,reject)=>{
@@ -442,7 +468,10 @@ function compressImage(file) {
 photoInput.addEventListener("change",async()=>{
   const file=photoInput.files?.[0];
   photoInput.value="";
-  if(!file || !file.type.startsWith("image/")) return;
+  if(!file || !file.type.startsWith("image/")) {
+    if(file) alert("写真などの画像ファイルを選んでね。");
+    return;
+  }
   try {
     const blob=await compressImage(file);
     selectedPhoto={id:"photo_"+Date.now()+"_"+Math.random().toString(36).slice(2),blob};
@@ -515,7 +544,6 @@ recordForm.addEventListener("submit",async e=>{
   }
 });
 
-/* 以前の記録にIDがない場合も、既存データを残したまま補完する */
 function loadRecordsWithIds() {
   const records=loadData("yohakuRecords");
   let changed=false;
