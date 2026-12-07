@@ -96,8 +96,6 @@ nav button.active { color:var(--sage); font-weight:700; }
   border-radius:11px; padding:12px 8px; font-size:12px;
 }
 .choice.selected { background:#EDF1EA; border-color:var(--sage); color:var(--sage); font-weight:700; }
-
-/* 写真表示 */
 .photo-preview {
   display:flex; justify-content:center; align-items:center;
   width:100%; margin-top:12px;
@@ -113,28 +111,14 @@ nav button.active { color:var(--sage); font-weight:700; }
   width:28px; height:28px; background:#45483FCC; color:white; font-size:18px;
 }
 .photo-add {
-  display:flex !important;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  width:100%;
-  min-height:120px;
-  padding:20px;
-  margin:10px auto 0;
-  border:1px dashed var(--beige);
-  border-radius:11px;
-  color:var(--sage);
-  font-size:14px;
-  line-height:1.5;
-  background:#FCFBF8;
-  cursor:pointer;
+  display:flex !important; align-items:center; justify-content:center;
+  text-align:center; width:100%; min-height:120px; padding:20px;
+  margin:10px auto 0; border:1px dashed var(--beige);
+  border-radius:11px; color:var(--sage); font-size:14px;
+  line-height:1.5; background:#FCFBF8; cursor:pointer;
 }
-/* 重要：標準のファイル入力欄は完全に非表示 */
-#photoInput[hidden] {
-  display:none !important;
-}
+#photoInput[hidden] { display:none !important; }
 .photo-add.hidden { display:none !important; }
-
 .record-row {
   display:flex; align-items:center; gap:12px; padding:12px 0;
   border-bottom:1px solid #eee9df; cursor:pointer;
@@ -165,6 +149,11 @@ nav button.active { color:var(--sage); font-weight:700; }
 .detail-photo { width:100%; max-height:340px; object-fit:cover; border-radius:12px; margin:12px 0; }
 .detail-text { font-size:13px; line-height:1.8; white-space:pre-wrap; overflow-wrap:anywhere; }
 .detail-label { color:var(--sage); font-size:11px; margin:14px 0 4px; }
+.delete-record {
+  width:100%; margin-top:25px; padding:13px;
+  border:1px solid #D9BEB5; border-radius:11px;
+  background:#fff; color:#A4776B; font-size:13px;
+}
 .hidden { display:none !important; }
 </style>
 </head>
@@ -416,7 +405,6 @@ recordScheduleSelect.addEventListener("change",()=>{
   else pendingScheduleId=null;
 });
 
-/* 写真はIndexedDBに保存し、localStorageを圧迫しない */
 function openPhotoDB() {
   if(!("indexedDB" in window)) return Promise.reject(new Error("このブラウザでは写真保存に対応していません。"));
   if(!dbPromise) dbPromise=new Promise((resolve,reject)=>{
@@ -444,6 +432,15 @@ async function getPhoto(id) {
     const req=db.transaction("photos","readonly").objectStore("photos").get(id);
     req.onsuccess=()=>resolve(req.result?.blob||null);
     req.onerror=()=>reject(req.error);
+  });
+}
+async function deletePhoto(id) {
+  if(!id) return;
+  const db=await openPhotoDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction("photos","readwrite");
+    tx.objectStore("photos").delete(id);
+    tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error);
   });
 }
 function compressImage(file) {
@@ -533,11 +530,7 @@ recordForm.addEventListener("submit",async e=>{
   } catch(err) {
     alert("保存できませんでした。ブラウザの保存容量や設定を確認してね。");
     if(photoSaved && selectedPhoto) {
-      try {
-        const db=await openPhotoDB();
-        const tx=db.transaction("photos","readwrite");
-        tx.objectStore("photos").delete(selectedPhoto.id);
-      } catch(e) {}
+      try { await deletePhoto(selectedPhoto.id); } catch(e) {}
     }
   } finally {
     btn.disabled=false; btn.textContent="記録を保存する";
@@ -631,6 +624,7 @@ async function openRecordDetail(id) {
     ${r.duration?`<div class="detail-label">所要時間</div><div class="detail-text">${escapeHTML(r.duration)}</div>`:""}
     ${r.mood?`<div class="detail-label">気分</div><div class="detail-text">${escapeHTML(r.mood)}</div>`:""}
     ${r.memo?`<div class="detail-label">感想・気づき</div><div class="detail-text">${escapeHTML(r.memo)}</div>`:""}
+    <button class="delete-record" onclick="deleteRecord('${escapeHTML(r.id)}')">この記録を削除</button>
   `;
   if(r.photoIds?.length) {
     try {
@@ -645,6 +639,35 @@ async function openRecordDetail(id) {
     } catch(e) {}
   }
   recordDetail.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* Reflectの記録と、紐づく写真を削除 */
+async function deleteRecord(id) {
+  const records=loadRecordsWithIds();
+  const target=records.find(r=>String(r.id)===String(id));
+  if(!target) {
+    alert("この記録はすでに削除されているようです。");
+    await renderRecords();
+    return;
+  }
+  if(!confirm(`「${target.title}」を削除しますか？\nこの操作は取り消せません。`)) return;
+
+  try {
+    const remaining=records.filter(r=>String(r.id)!==String(id));
+    saveData("yohakuRecords",remaining);
+
+    if(target.photoIds?.length) {
+      for(const photoId of target.photoIds) {
+        try { await deletePhoto(photoId); }
+        catch(e) { console.warn("写真の削除に失敗しました",e); }
+      }
+    }
+
+    closeRecordDetail();
+    await renderRecords();
+  } catch(e) {
+    alert("削除できませんでした。もう一度試してね。");
+  }
 }
 function closeRecordDetail() {
   recordDetail.classList.add("hidden");
