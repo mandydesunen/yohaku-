@@ -177,6 +177,37 @@ nav button.active { color:var(--sage); font-weight:700; }
   text-align:center; font-size:13px; cursor:pointer;
 }
 #restoreInput { display:none; }
+
+/* My Page設定 */
+.setting-description {
+  font-size:12px; line-height:1.7; color:#858477; margin:0 0 14px;
+}
+.interest-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:9px;
+}
+.interest-option {
+  display:flex; align-items:center; gap:9px;
+  min-width:0; padding:12px 10px;
+  border:1px solid var(--beige); border-radius:11px;
+  background:#FCFBF8; font-size:12px; line-height:1.4;
+}
+.interest-option input {
+  width:17px; height:17px; flex:0 0 17px;
+  accent-color:var(--sage); margin:0;
+}
+.setting-label {
+  display:block; font-size:13px; font-weight:650; margin:18px 0 7px;
+}
+.setting-input {
+  display:block; width:100%; min-width:0; max-width:100%;
+  padding:13px; border:1px solid #e5dfd4; border-radius:11px;
+  background:#FCFBF8; color:var(--charcoal); font-size:16px;
+  font-family:inherit;
+}
+.setting-status {
+  min-height:18px; margin-top:10px; color:var(--sage);
+  font-size:12px; text-align:center;
+}
 </style>
 </head>
 <body>
@@ -288,8 +319,35 @@ nav button.active { color:var(--sage); font-weight:700; }
 </section>
 
 <section id="mypage" class="page">
-  <h1>My Page</h1><div class="subtitle">自分らしい余白を設定しよう。</div>
-  <div class="card"><div class="empty">興味や地域などの設定を追加予定です。</div></div>
+  <h1>My Page</h1>
+  <div class="subtitle">自分らしい余白を設定しよう。</div>
+
+  <div class="card">
+    <h2>興味・関心</h2>
+    <p class="setting-description">
+      気になるジャンルを選んでね。複数選択できます。<br>
+      選んだ内容を、これからの体験提案に活用します。
+    </p>
+    <div class="interest-grid">
+      <label class="interest-option"><input type="checkbox" name="interest" value="自然・散歩">自然・散歩</label>
+      <label class="interest-option"><input type="checkbox" name="interest" value="読書・学び">読書・学び</label>
+      <label class="interest-option"><input type="checkbox" name="interest" value="料理・ものづくり">料理・ものづくり</label>
+      <label class="interest-option"><input type="checkbox" name="interest" value="街歩き・お出かけ">街歩き・お出かけ</label>
+      <label class="interest-option"><input type="checkbox" name="interest" value="暮らし・リラックス">暮らし・リラックス</label>
+      <label class="interest-option"><input type="checkbox" name="interest" value="人との交流・新しい挑戦">人との交流・新しい挑戦</label>
+    </div>
+    <div class="setting-label">地域</div>
+    <p class="setting-description">
+      市区町村まで登録すると、近くのイベント情報を探すときに使えます。
+    </p>
+    <label class="setting-label" for="settingPrefecture">都道府県</label>
+    <input class="setting-input" id="settingPrefecture" type="text" placeholder="例：愛知県" autocomplete="address-level1">
+    <label class="setting-label" for="settingCity">市区町村</label>
+    <input class="setting-input" id="settingCity" type="text" placeholder="例：名古屋市天白区" autocomplete="address-level2">
+    <button class="primary" type="button" onclick="saveSettings()">設定を保存する</button>
+    <div id="settingsStatus" class="setting-status" aria-live="polite"></div>
+  </div>
+
   <div class="card">
     <h2>データ管理</h2>
     <div class="schedule-detail">前回のバックアップ</div>
@@ -329,13 +387,13 @@ let selectedPhoto = null;
 let previewUrl = null;
 let dbPromise = null;
 
-/* Reflect編集用の状態 */
 let editingRecordId = null;
 let editSelectedPhoto = null;
 let editOriginalPhotoId = null;
 let editPreviewUrl = null;
 
 const LAST_BACKUP_KEY = "yohakuLastBackupAt";
+const SETTINGS_KEY = "yohakuSettings";
 
 function todayString() {
   const d = new Date();
@@ -353,7 +411,10 @@ function showPage(id,button) {
   if(id==="mytime") renderSchedules();
   if(id==="record") refreshScheduleChoices();
   if(id==="reflect") renderRecords();
-  if(id==="mypage") renderLastBackupDate();
+  if(id==="mypage") {
+    renderLastBackupDate();
+    renderSettings();
+  }
 }
 function loadData(key) {
   try { return JSON.parse(localStorage.getItem(key)) || []; }
@@ -654,7 +715,6 @@ async function renderRecords() {
   }
 }
 
-/* Reflectの記録詳細 */
 async function openRecordDetail(id) {
   cancelRecordEdit();
   const r=loadRecordsWithIds().find(x=>String(x.id)===String(id));
@@ -689,7 +749,6 @@ async function openRecordDetail(id) {
   recordDetail.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
-/* Reflect内で編集フォームを表示 */
 async function startRecordEdit(id) {
   const r=loadRecordsWithIds().find(x=>String(x.id)===String(id));
   if(!r) {
@@ -751,7 +810,7 @@ async function startRecordEdit(id) {
   if(editOriginalPhotoId) {
     try {
       const blob=await getPhoto(editOriginalPhotoId);
-      if(blob && blob instanceof Blob && blob.size>0 && editingRecordId===String(r.id)) {
+      if(blob && editingRecordId===String(r.id)) {
         editSelectedPhoto={id:editOriginalPhotoId,blob};
       }
     } catch(e) {}
@@ -782,7 +841,6 @@ async function startRecordEdit(id) {
   recordDetail.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
-/* 編集画面の写真プレビュー */
 function renderEditPhotoPreview() {
   const preview=document.getElementById("editPhotoPreview");
   const addLabel=document.getElementById("editPhotoAddLabel");
@@ -818,7 +876,6 @@ function renderEditPhotoPreview() {
   }
 }
 
-/* 編集内容を保存 */
 async function saveRecordEdit(event) {
   event.preventDefault();
 
@@ -836,32 +893,9 @@ async function saveRecordEdit(event) {
     const oldPhotoId=oldRecord.photoIds?.[0] || null;
     let newPhotoIds=[];
 
-    /*
-      写真が変更されていない場合：
-      既存の写真IDをそのまま引き継ぎ、IndexedDBへ再保存しない。
-
-      写真を新しく選んだ場合：
-      新しい写真IDで保存する。
-
-      写真を削除した場合：
-      photoIdsを空にする。
-    */
     if(editSelectedPhoto) {
-      const isExistingPhoto =
-        editOriginalPhotoId &&
-        editSelectedPhoto.id===editOriginalPhotoId;
-
-      if(isExistingPhoto) {
-        // 既存写真は再書き込みせず、そのまま維持
-        newPhotoIds=[editOriginalPhotoId];
-      } else {
-        // 新しく選んだ写真だけをIndexedDBへ保存
-        if(!(editSelectedPhoto.blob instanceof Blob) || editSelectedPhoto.blob.size===0) {
-          throw new Error("写真データを読み込めませんでした。写真を選び直してください。");
-        }
-        await putPhoto(editSelectedPhoto.id,editSelectedPhoto.blob);
-        newPhotoIds=[editSelectedPhoto.id];
-      }
+      await putPhoto(editSelectedPhoto.id,editSelectedPhoto.blob);
+      newPhotoIds=[editSelectedPhoto.id];
     }
 
     records[index]={
@@ -877,7 +911,6 @@ async function saveRecordEdit(event) {
 
     saveData("yohakuRecords",records);
 
-    // 写真を新しいものに差し替えた、または削除した場合だけ古い写真を削除
     if(oldPhotoId && oldPhotoId!==newPhotoIds[0]) {
       try { await deletePhoto(oldPhotoId); }
       catch(e) { console.warn("古い写真の削除に失敗しました",e); }
@@ -890,13 +923,12 @@ async function saveRecordEdit(event) {
     alert("記録を更新しました！");
   } catch(error) {
     console.error(error);
-    alert("変更を保存できませんでした。\n"+error.message);
+    alert("変更を保存できませんでした。\nもう一度試してね。");
     button.disabled=false;
     button.textContent="変更を保存する";
   }
 }
 
-/* 編集状態を終了 */
 function clearRecordEditState() {
   if(editPreviewUrl) URL.revokeObjectURL(editPreviewUrl);
   editPreviewUrl=null;
@@ -908,7 +940,6 @@ function cancelRecordEdit() {
   clearRecordEditState();
 }
 
-/* Reflectの記録と、紐づく写真を削除 */
 async function deleteRecord(id) {
   const records=loadRecordsWithIds();
   const target=records.find(r=>String(r.id)===String(id));
@@ -942,10 +973,56 @@ function closeRecordDetail() {
   recordDetail.innerHTML="";
 }
 
-/* ---------------------------------
-   バックアップ・復元機能
----------------------------------- */
+/* My Page設定 */
+function loadSettings() {
+  try {
+    const settings=JSON.parse(localStorage.getItem(SETTINGS_KEY));
+    if(!settings || typeof settings!=="object") {
+      return {interests:[],prefecture:"",city:""};
+    }
+    return {
+      interests:Array.isArray(settings.interests)?settings.interests:[],
+      prefecture:typeof settings.prefecture==="string"?settings.prefecture:"",
+      city:typeof settings.city==="string"?settings.city:""
+    };
+  } catch(e) {
+    return {interests:[],prefecture:"",city:""};
+  }
+}
 
+function renderSettings() {
+  const settings=loadSettings();
+
+  document.querySelectorAll('input[name="interest"]').forEach(input=>{
+    input.checked=settings.interests.includes(input.value);
+  });
+
+  settingPrefecture.value=settings.prefecture;
+  settingCity.value=settings.city;
+  settingsStatus.textContent="";
+}
+
+function saveSettings() {
+  const interests=Array.from(
+    document.querySelectorAll('input[name="interest"]:checked')
+  ).map(input=>input.value);
+
+  const settings={
+    interests,
+    prefecture:settingPrefecture.value.trim(),
+    city:settingCity.value.trim()
+  };
+
+  try {
+    localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
+    settingsStatus.textContent="設定を保存しました。";
+  } catch(e) {
+    settingsStatus.textContent="保存できませんでした。";
+    alert("設定を保存できませんでした。ブラウザの設定を確認してください。");
+  }
+}
+
+/* バックアップ・復元機能 */
 function formatBackupDate(value) {
   if(!value) return "未作成";
   const d=new Date(value);
@@ -1014,6 +1091,7 @@ async function createBackup() {
   try {
     const records=loadData("yohakuRecords");
     const schedules=loadData("yohakuSchedules");
+    const settings=loadSettings();
     const storedPhotos=await getAllPhotosForBackup();
 
     const photos=[];
@@ -1033,6 +1111,7 @@ async function createBackup() {
       createdAt,
       records,
       schedules,
+      settings,
       photos
     };
 
@@ -1091,9 +1170,17 @@ async function restoreBackup(event) {
       };
     });
 
+    const restoredSettings=backup.settings && typeof backup.settings==="object"
+      ? {
+          interests:Array.isArray(backup.settings.interests)?backup.settings.interests:[],
+          prefecture:typeof backup.settings.prefecture==="string"?backup.settings.prefecture:"",
+          city:typeof backup.settings.city==="string"?backup.settings.city:""
+        }
+      : {interests:[],prefecture:"",city:""};
+
     const confirmed=confirm(
       "バックアップから復元します。\n\n"+
-      "現在の記録・予定・写真は、バックアップの内容に置き換わります。\n"+
+      "現在の記録・予定・写真・設定は、バックアップの内容に置き換わります。\n"+
       "この操作は取り消せません。\n\n"+
       "復元してよろしいですか？"
     );
@@ -1106,6 +1193,7 @@ async function restoreBackup(event) {
 
     saveData("yohakuRecords",backup.records);
     saveData("yohakuSchedules",backup.schedules);
+    localStorage.setItem(SETTINGS_KEY,JSON.stringify(restoredSettings));
 
     if(backup.createdAt && !Number.isNaN(new Date(backup.createdAt).getTime())) {
       localStorage.setItem(LAST_BACKUP_KEY,backup.createdAt);
@@ -1114,6 +1202,7 @@ async function restoreBackup(event) {
     }
 
     renderLastBackupDate();
+    renderSettings();
     alert("バックアップを復元しました。");
     showPage("mypage");
   } catch(error) {
@@ -1131,6 +1220,7 @@ recordDate.value=todayString();
 renderSchedules();
 renderPhotoPreview();
 renderLastBackupDate();
+renderSettings();
 </script>
 </body>
 </html>
