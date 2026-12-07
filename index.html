@@ -32,14 +32,19 @@ h2 { font-size:17px; margin:0 0 12px; }
 .card-top h2 { margin:0; letter-spacing:1px; }
 .tag { color:var(--sage); background:#EDF1EA; padding:5px 10px; border-radius:20px; font-size:10px; }
 .description { font-size:12px; color:#858477; margin:10px 0 15px; }
-.preview { background:var(--ivory); padding:14px; border-radius:13px; }
+.preview {
+  background:var(--ivory); padding:14px; border-radius:13px;
+  min-height:91px;
+}
 .preview small { color:#858477; font-size:11px; }
 .preview strong { display:block; font-size:14px; margin:6px 0; }
-.preview p { font-size:12px; color:#77766D; margin:5px 0 0; }
+.preview p { font-size:12px; color:#77766D; margin:5px 0 0; line-height:1.6; }
 .action,.back {
-  border:0; background:none; color:var(--sage);
+  display:inline-block; border:0; background:none; color:var(--sage);
   font-size:13px; font-weight:650; padding:13px 0 0;
+  text-decoration:none; cursor:pointer;
 }
+.local-link { margin-top:13px; }
 nav {
   position:fixed; z-index:10; bottom:0; left:0; right:0;
   background:#FFFFFFF5; display:flex; justify-content:space-around;
@@ -219,31 +224,37 @@ nav button.active { color:var(--sage); font-weight:700; }
 <section id="discover" class="page active">
   <h1>今日は、どんな余白を？</h1>
   <div class="subtitle">自分の時間を、少しだけ豊かに。</div>
+
   <div class="card">
     <div class="card-top"><h2>MY TIME</h2><span class="tag">予定をつくる</span></div>
     <div class="description">自分のための時間を、先に確保しよう。</div>
-    <div class="preview" id="myTimePreview">
+    <div class="preview" id="myTimePreview" aria-live="polite">
       <small>これからの予定</small><strong>自分の時間をつくってみよう</strong>
       <p>散歩、読書、何もしない時間も。</p>
     </div>
     <button class="action" onclick="showPage('mytime')">予定を確認・登録する　›</button>
   </div>
+
   <div class="card">
     <div class="card-top"><h2>RANDOM</h2><span class="tag">新しい発見</span></div>
     <div class="description">いつもと少し違う過ごし方を見つけよう。</div>
-    <div class="preview">
-      <small id="randomLevel">気軽に・15分</small>
-      <strong id="randomTitle">いつもと違う道で帰ってみる</strong>
-      <p id="randomDescription">小さな発見があるかもしれません。</p>
+    <div class="preview" aria-live="polite">
+      <small id="randomLevel">今日のランダム提案</small>
+      <strong id="randomTitle">今日の体験を考えています</strong>
+      <p id="randomDescription">小さな発見を見つけてみよう。</p>
     </div>
     <button class="action" onclick="changeRandom()">↻ 別の体験を見る</button>
   </div>
+
   <div class="card">
     <div class="card-top"><h2>LOCAL</h2><span class="tag">地域の発見</span></div>
     <div class="description">近くで開催されるイベントを見つけよう。</div>
-    <div class="preview"><small>地域のイベント</small><strong>現在イベント情報はありません</strong>
-      <p>地域を設定すると、近くのイベントを探せるようになります。</p>
+    <div class="preview" id="localPreview" aria-live="polite">
+      <small>地域のイベント</small>
+      <strong>地域を設定してみよう</strong>
+      <p>My Pageで地域を登録すると、近くのイベントを検索できます。</p>
     </div>
+    <div id="localAction"></div>
   </div>
 </section>
 
@@ -372,15 +383,33 @@ nav button.active { color:var(--sage); font-weight:700; }
 
 <script>
 const activities = [
-  {level:"気軽に・15分",title:"いつもと違う道で帰ってみる",desc:"小さな発見があるかもしれません。"},
-  {level:"気軽に・20分",title:"お気に入りの本を10ページ読む",desc:"スマホを置いて、物語に浸ってみよう。"},
-  {level:"気軽に・10分",title:"手書きで今日の気分を残す",desc:"短い言葉でも、立派な記録です。"},
-  {level:"お出かけ・60分",title:"近くの公園をゆっくり歩く",desc:"季節の変化を探してみよう。"},
-  {level:"お出かけ・90分",title:"行ったことのない喫茶店へ",desc:"いつもと違う場所でひと休み。"},
-  {level:"挑戦・半日",title:"初めての料理に挑戦する",desc:"新しいお気に入りが見つかるかも。"},
-  {level:"挑戦・半日",title:"自然の中でハイキング",desc:"少し遠くまで足を伸ばしてみよう。"}
+  {category:"自然・散歩",level:"気軽に・15分",title:"いつもと違う道を歩いてみる",desc:"見慣れた街にも、小さな発見が隠れているかも。"},
+  {category:"自然・散歩",level:"気軽に・20分",title:"公園で季節の植物を探す",desc:"足元や木々の色に目を向けてみよう。"},
+  {category:"自然・散歩",level:"気軽に・30分",title:"空を眺めながら散歩する",desc:"雲の形や空の色をゆっくり楽しもう。"},
+  {category:"自然・散歩",level:"お出かけ・60分",title:"近くの緑道を歩いてみる",desc:"自然の音を聞きながら、自分のペースで。"},
+  {category:"読書・学び",level:"気軽に・20分",title:"お気に入りの本を10ページ読む",desc:"スマホを置いて、物語に浸ってみよう。"},
+  {category:"読書・学び",level:"気軽に・15分",title:"気になる言葉をひとつ調べる",desc:"小さな知識が、次の興味につながるかも。"},
+  {category:"読書・学び",level:"お出かけ・60分",title:"図書館で知らない棚をのぞく",desc:"普段選ばないジャンルに出会ってみよう。"},
+  {category:"読書・学び",level:"気軽に・20分",title:"手書きで気づきをまとめる",desc:"覚えておきたいことを、自分の言葉で。"},
+  {category:"料理・ものづくり",level:"気軽に・20分",title:"いつもと違う飲み物を淹れる",desc:"香りや温度を楽しむ時間をつくろう。"},
+  {category:"料理・ものづくり",level:"おうち時間・40分",title:"作ったことのない料理に挑戦",desc:"簡単な一品から、新しい定番を探そう。"},
+  {category:"料理・ものづくり",level:"気軽に・30分",title:"紙とペンで小さな絵を描く",desc:"上手さより、手を動かすことを楽しもう。"},
+  {category:"料理・ものづくり",level:"気軽に・20分",title:"身近な材料で何かを作る",desc:"家にあるものから、ちょっとした工夫を。"},
+  {category:"街歩き・お出かけ",level:"お出かけ・60分",title:"行ったことのない喫茶店へ",desc:"いつもと違う場所でひと休み。"},
+  {category:"街歩き・お出かけ",level:"気軽に・30分",title:"近所のお店をひとつのぞく",desc:"知らなかったお気に入りが見つかるかも。"},
+  {category:"街歩き・お出かけ",level:"お出かけ・60分",title:"降りたことのない駅で散策",desc:"目的を決めず、街の雰囲気を味わおう。"},
+  {category:"街歩き・お出かけ",level:"気軽に・20分",title:"いつもと違う道で帰ってみる",desc:"小さな寄り道を楽しんでみよう。"},
+  {category:"暮らし・リラックス",level:"気軽に・10分",title:"何もしない時間を10分つくる",desc:"予定も画面も置いて、ひと息つこう。"},
+  {category:"暮らし・リラックス",level:"気軽に・15分",title:"お気に入りの音楽を聴く",desc:"目を閉じて、音に集中してみよう。"},
+  {category:"暮らし・リラックス",level:"気軽に・15分",title:"部屋の一角を整える",desc:"小さな場所だけ、気持ちよく整えよう。"},
+  {category:"暮らし・リラックス",level:"気軽に・10分",title:"ゆっくりストレッチをする",desc:"呼吸に合わせて、身体をいたわろう。"},
+  {category:"人との交流・新しい挑戦",level:"気軽に・15分",title:"しばらく会っていない人に連絡する",desc:"短いメッセージからつながりを。"},
+  {category:"人との交流・新しい挑戦",level:"気軽に・30分",title:"誰かとゆっくり話す時間をつくる",desc:"最近のことを、ゆっくり共有してみよう。"},
+  {category:"人との交流・新しい挑戦",level:"挑戦・60分",title:"初めての場所や体験に参加する",desc:"少しだけ、いつもの行動範囲を広げよう。"},
+  {category:"人との交流・新しい挑戦",level:"挑戦・30分",title:"気になっていたことをひとつ試す",desc:"小さな一歩で、新しい楽しみを探そう。"}
 ];
-let lastIndex = 0;
+
+let lastIndex = -1;
 let pendingScheduleId = null;
 let recordMode = "free";
 let selectedPhoto = null;
@@ -408,6 +437,10 @@ function showPage(id,button) {
     const index={discover:0,record:1,reflect:2,mypage:3}[id];
     document.querySelectorAll("nav button")[index]?.classList.add("active");
   }
+  if(id==="discover") {
+    renderSchedules();
+    renderLocalPreview();
+  }
   if(id==="mytime") renderSchedules();
   if(id==="record") refreshScheduleChoices();
   if(id==="reflect") renderRecords();
@@ -430,13 +463,79 @@ function formatDate(date) {
   if(Number.isNaN(d.getTime())) return date;
   return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
 }
-function changeRandom() {
-  let next;
-  do { next=Math.floor(Math.random()*activities.length); } while(next===lastIndex);
-  lastIndex=next;
-  const a=activities[next];
-  randomLevel.textContent=a.level; randomTitle.textContent=a.title; randomDescription.textContent=a.desc;
+
+/* RANDOM：My Pageの興味・関心に合わせて候補を絞る */
+function getRandomCandidates() {
+  const interests=loadSettings().interests;
+  if(!interests.length) return activities.map((a,index)=>({activity:a,index}));
+  const filtered=activities
+    .map((a,index)=>({activity:a,index}))
+    .filter(item=>interests.includes(item.activity.category));
+  return filtered.length ? filtered : activities.map((a,index)=>({activity:a,index}));
 }
+function changeRandom() {
+  const candidates=getRandomCandidates();
+  let available=candidates.filter(item=>item.index!==lastIndex);
+  if(!available.length) available=candidates;
+  const selected=available[Math.floor(Math.random()*available.length)];
+  lastIndex=selected.index;
+  renderRandomActivity(selected.activity);
+}
+function renderRandomActivity(activity) {
+  const settings=loadSettings();
+  const label=settings.interests.length
+    ? "選んだ興味から提案"
+    : "今日のランダム提案";
+  randomLevel.textContent=`${label} ・ ${activity.level}`;
+  randomTitle.textContent=activity.title;
+  randomDescription.textContent=activity.desc;
+}
+function renderRandomPreview() {
+  const candidates=getRandomCandidates();
+  const current=candidates.find(item=>item.index===lastIndex);
+  if(current) renderRandomActivity(current.activity);
+  else changeRandom();
+}
+
+/* LOCAL：登録地域を使って外部の最新イベント検索へ */
+function renderLocalPreview() {
+  const settings=loadSettings();
+  const region=[settings.prefecture,settings.city].filter(Boolean).join(" ");
+  const preview=document.getElementById("localPreview");
+  const action=document.getElementById("localAction");
+  if(!preview || !action) return;
+
+  if(!region) {
+    preview.innerHTML=`
+      <small>地域のイベント</small>
+      <strong>地域を設定してみよう</strong>
+      <p>My Pageで地域を登録すると、近くのイベントを検索できます。</p>
+    `;
+    action.innerHTML=`
+      <button class="action local-link" type="button" onclick="showPage('mypage')">
+        地域を設定する　›
+      </button>
+    `;
+    return;
+  }
+
+  const query=`${region} イベント 今週末`;
+  const searchUrl="https://www.google.com/search?q="+encodeURIComponent(query);
+  preview.innerHTML=`
+    <small>登録した地域</small>
+    <strong>${escapeHTML(region)}</strong>
+    <p>最新の開催情報を検索できます。検索結果から開催日や場所を確認してね。</p>
+  `;
+  action.innerHTML=`
+    <a class="action local-link"
+       href="${searchUrl}"
+       target="_blank"
+       rel="noopener noreferrer">
+      近くのイベントを探す　↗
+    </a>
+  `;
+}
+
 function renderPreview(schedules) {
   const upcoming=schedules.filter(s=>s.date>=todayString()).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
   myTimePreview.innerHTML=upcoming.length
@@ -1016,6 +1115,8 @@ function saveSettings() {
   try {
     localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
     settingsStatus.textContent="設定を保存しました。";
+    renderRandomPreview();
+    renderLocalPreview();
   } catch(e) {
     settingsStatus.textContent="保存できませんでした。";
     alert("設定を保存できませんでした。ブラウザの設定を確認してください。");
@@ -1203,6 +1304,8 @@ async function restoreBackup(event) {
 
     renderLastBackupDate();
     renderSettings();
+    renderRandomPreview();
+    renderLocalPreview();
     alert("バックアップを復元しました。");
     showPage("mypage");
   } catch(error) {
@@ -1221,6 +1324,8 @@ renderSchedules();
 renderPhotoPreview();
 renderLastBackupDate();
 renderSettings();
+renderRandomPreview();
+renderLocalPreview();
 </script>
 </body>
 </html>
