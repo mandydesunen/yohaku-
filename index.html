@@ -751,7 +751,7 @@ async function startRecordEdit(id) {
   if(editOriginalPhotoId) {
     try {
       const blob=await getPhoto(editOriginalPhotoId);
-      if(blob && editingRecordId===String(r.id)) {
+      if(blob && blob instanceof Blob && blob.size>0 && editingRecordId===String(r.id)) {
         editSelectedPhoto={id:editOriginalPhotoId,blob};
       }
     } catch(e) {}
@@ -836,9 +836,32 @@ async function saveRecordEdit(event) {
     const oldPhotoId=oldRecord.photoIds?.[0] || null;
     let newPhotoIds=[];
 
+    /*
+      写真が変更されていない場合：
+      既存の写真IDをそのまま引き継ぎ、IndexedDBへ再保存しない。
+
+      写真を新しく選んだ場合：
+      新しい写真IDで保存する。
+
+      写真を削除した場合：
+      photoIdsを空にする。
+    */
     if(editSelectedPhoto) {
-      await putPhoto(editSelectedPhoto.id,editSelectedPhoto.blob);
-      newPhotoIds=[editSelectedPhoto.id];
+      const isExistingPhoto =
+        editOriginalPhotoId &&
+        editSelectedPhoto.id===editOriginalPhotoId;
+
+      if(isExistingPhoto) {
+        // 既存写真は再書き込みせず、そのまま維持
+        newPhotoIds=[editOriginalPhotoId];
+      } else {
+        // 新しく選んだ写真だけをIndexedDBへ保存
+        if(!(editSelectedPhoto.blob instanceof Blob) || editSelectedPhoto.blob.size===0) {
+          throw new Error("写真データを読み込めませんでした。写真を選び直してください。");
+        }
+        await putPhoto(editSelectedPhoto.id,editSelectedPhoto.blob);
+        newPhotoIds=[editSelectedPhoto.id];
+      }
     }
 
     records[index]={
@@ -854,6 +877,7 @@ async function saveRecordEdit(event) {
 
     saveData("yohakuRecords",records);
 
+    // 写真を新しいものに差し替えた、または削除した場合だけ古い写真を削除
     if(oldPhotoId && oldPhotoId!==newPhotoIds[0]) {
       try { await deletePhoto(oldPhotoId); }
       catch(e) { console.warn("古い写真の削除に失敗しました",e); }
@@ -866,7 +890,7 @@ async function saveRecordEdit(event) {
     alert("記録を更新しました！");
   } catch(error) {
     console.error(error);
-    alert("変更を保存できませんでした。\nもう一度試してね。");
+    alert("変更を保存できませんでした。\n"+error.message);
     button.disabled=false;
     button.textContent="変更を保存する";
   }
