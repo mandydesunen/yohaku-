@@ -4,7 +4,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#F5F1E8">
 <title>YOHaku</title>
 <style>
 :root {
@@ -12,81 +11,121 @@
   --beige:#D9CBB7; --charcoal:#45483F;
 }
 * { box-sizing:border-box; }
-html { -webkit-text-size-adjust:100%; }
 body {
   margin:0; background:var(--ivory); color:var(--charcoal);
   font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
 }
-header { padding:28px 22px 15px; }
+header { padding:25px 22px 14px; }
 .logo { font-size:27px; font-weight:650; letter-spacing:2px; }
 .tagline { color:var(--sage); font-size:12px; margin-top:5px; }
-main { width:100%; max-width:650px; margin:auto; padding:8px 18px 115px; }
+main { max-width:650px; margin:auto; padding:8px 18px 110px; }
 h1 { font-size:23px; font-weight:500; margin:12px 0 7px; }
-.subtitle { font-size:13px; color:#858477; margin-bottom:23px; }
+h2 { font-size:17px; margin:0 0 12px; }
+.subtitle { font-size:13px; color:#858477; margin-bottom:22px; }
 .card {
-  width:100%; min-width:0; background:white; border-radius:19px;
-  padding:19px; margin-bottom:16px; box-shadow:0 3px 12px #45483F08;
+  background:white; border-radius:18px; padding:18px;
+  margin-bottom:15px; box-shadow:0 3px 12px #45483F08;
 }
-.card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-.card h2 { font-size:18px; letter-spacing:1px; margin:0; }
+.card-top { display:flex; align-items:center; justify-content:space-between; }
+.card-top h2 { margin:0; letter-spacing:1px; }
 .tag { color:var(--sage); background:#EDF1EA; padding:5px 10px; border-radius:20px; font-size:10px; }
 .description { font-size:12px; color:#858477; margin:10px 0 15px; }
-.preview { background:var(--ivory); padding:15px; border-radius:13px; }
+.preview { background:var(--ivory); padding:14px; border-radius:13px; }
 .preview small { color:#858477; font-size:11px; }
 .preview strong { display:block; font-size:14px; margin:6px 0; }
 .preview p { font-size:12px; color:#77766D; margin:5px 0 0; }
-.action { border:0; background:none; color:var(--sage); font-size:12px; font-weight:650; padding:12px 0 0; }
-.action:active { opacity:.6; }
-nav {
-  position:fixed; z-index:5; bottom:0; left:0; right:0;
-  background:#FFFFFFF5; display:flex; justify-content:space-around;
-  padding:12px 4px max(12px,env(safe-area-inset-bottom));
-  border-top:1px solid #eee9df; backdrop-filter:blur(12px);
+.action,.back {
+  border:0; background:none; color:var(--sage);
+  font-size:13px; font-weight:650; padding:13px 0 0;
 }
-nav button { border:0; background:none; color:#99988e; font-size:11px; padding:5px; line-height:1.8; }
+nav {
+  position:fixed; z-index:10; bottom:0; left:0; right:0;
+  background:#FFFFFFF5; display:flex; justify-content:space-around;
+  padding:10px 4px max(10px,env(safe-area-inset-bottom));
+  border-top:1px solid #eee9df;
+}
+nav button {
+  border:0; background:none; color:#99988e;
+  font-size:11px; padding:5px; line-height:1.8;
+}
 nav button.active { color:var(--sage); font-weight:700; }
 .page { display:none; }
 .page.active { display:block; }
-.empty { padding:25px 10px; text-align:center; color:#858477; font-size:13px; line-height:1.8; }
-.form-group { width:100%; min-width:0; margin:17px 0; }
+.empty { padding:24px 10px; text-align:center; color:#858477; font-size:13px; line-height:1.8; }
+.form-group { margin:17px 0; }
 .form-group label { display:block; font-size:13px; font-weight:600; margin-bottom:7px; }
-.form-group input, .form-group select, .form-group textarea {
-  display:block; width:100%; min-width:0; max-width:100%;
+.form-group input,.form-group select,.form-group textarea {
+  display:block; width:100%; max-width:100%; min-width:0;
   padding:13px; border:1px solid #e5dfd4; border-radius:11px;
   background:#FCFBF8; color:var(--charcoal); font-size:16px;
-  font-family:inherit; line-height:1.4;
-}
-.form-group input[type="date"], .form-group input[type="time"] {
-  min-height:51px; -webkit-appearance:none; appearance:none;
+  font-family:inherit;
 }
 .form-group textarea { min-height:85px; resize:vertical; }
-.time-row { display:flex; gap:10px; width:100%; min-width:0; }
+.time-row { display:flex; gap:10px; }
 .time-row > div { flex:1; min-width:0; }
 .primary {
-  display:block; width:100%; border:0; border-radius:12px;
-  background:var(--sage); color:white; padding:15px;
-  font-size:14px; font-weight:650; margin-top:12px;
+  width:100%; border:0; border-radius:12px; background:var(--sage);
+  color:white; padding:15px; font-size:14px; font-weight:650; margin-top:10px;
 }
-.schedule-item { background:var(--ivory); border-radius:13px; padding:15px; margin:12px 0; }
+.secondary {
+  width:100%; border:1px solid var(--beige); border-radius:12px;
+  background:transparent; color:var(--charcoal); padding:12px;
+  font-size:13px; margin-top:9px;
+}
+.schedule-item {
+  background:var(--ivory); border-radius:13px; padding:15px; margin:12px 0;
+}
 .schedule-date { font-size:11px; color:var(--sage); }
-.schedule-title { font-size:15px; font-weight:650; margin:7px 0; overflow-wrap:anywhere; }
-.schedule-detail { font-size:12px; color:#77766D; line-height:1.7; overflow-wrap:anywhere; }
-.schedule-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.schedule-title { font-size:15px; font-weight:650; margin:7px 0; }
+.schedule-detail { font-size:12px; color:#77766D; line-height:1.7; }
+.schedule-actions { display:flex; gap:8px; margin-top:12px; }
 .schedule-actions button {
-  flex:1 1 40%; min-width:0; border:0; border-radius:9px;
-  padding:10px 5px; font-size:11px; background:white; color:var(--sage);
+  flex:1; border:0; border-radius:9px; padding:10px 5px;
+  font-size:11px; background:white; color:var(--sage);
 }
 .schedule-actions .delete { color:#a17d70; }
-.back { border:0; background:none; color:var(--sage); font-size:13px; padding:5px 0 15px; }
-.helper { color:#858477; font-size:11px; line-height:1.7; margin-top:7px; }
-.mode-choice { display:grid; gap:9px; margin-bottom:12px; }
-.mode-choice label {
-  display:flex; align-items:center; gap:9px; background:var(--ivory);
-  border-radius:10px; padding:12px; font-weight:500;
+.choice-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.choice {
+  border:1px solid var(--beige); background:#FCFBF8; color:var(--charcoal);
+  border-radius:11px; padding:12px 8px; font-size:12px;
 }
-.mode-choice input { width:18px; height:18px; accent-color:var(--sage); }
-#schedulePicker { margin-bottom:12px; }
-#schedulePicker[hidden] { display:none; }
+.choice.selected { background:#EDF1EA; border-color:var(--sage); color:var(--sage); font-weight:700; }
+.photo-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+.photo-box { position:relative; aspect-ratio:1; border-radius:10px; overflow:hidden; background:var(--ivory); }
+.photo-box img { width:100%; height:100%; object-fit:cover; }
+.photo-box button {
+  position:absolute; top:4px; right:4px; border:0; border-radius:50%;
+  width:25px; height:25px; background:#45483FCC; color:white;
+}
+.photo-add {
+  display:flex; align-items:center; justify-content:center; min-height:75px;
+  border:1px dashed var(--beige); border-radius:11px; color:var(--sage);
+  font-size:12px; background:#FCFBF8;
+}
+.record-row {
+  display:flex; align-items:center; gap:12px; padding:12px 0;
+  border-bottom:1px solid #eee9df; cursor:pointer;
+}
+.record-thumb {
+  width:58px; height:58px; flex:0 0 58px; border-radius:10px;
+  background:var(--ivory); object-fit:cover;
+}
+.record-placeholder {
+  width:58px; height:58px; flex:0 0 58px; border-radius:10px;
+  background:var(--ivory); display:flex; align-items:center;
+  justify-content:center; color:#aaa48f; font-size:20px;
+}
+.record-info { min-width:0; flex:1; }
+.record-info strong { display:block; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.record-info small { display:block; color:#858477; font-size:11px; margin-top:5px; }
+.record-arrow { color:#aaa48f; font-size:18px; }
+.filter-row { display:flex; gap:8px; align-items:center; margin:12px 0; }
+.filter-row select { flex:1; min-width:0; padding:10px; border:1px solid var(--beige); border-radius:9px; background:#FCFBF8; font-size:14px; }
+.detail-photo-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:12px 0; }
+.detail-photo-grid img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:11px; }
+.detail-text { font-size:13px; line-height:1.8; white-space:pre-wrap; overflow-wrap:anywhere; }
+.detail-label { color:var(--sage); font-size:11px; margin:14px 0 4px; }
+.hidden { display:none !important; }
 </style>
 </head>
 <body>
@@ -120,8 +159,7 @@ nav button.active { color:var(--sage); font-weight:700; }
   <div class="card">
     <div class="card-top"><h2>LOCAL</h2><span class="tag">地域の発見</span></div>
     <div class="description">近くで開催されるイベントを見つけよう。</div>
-    <div class="preview">
-      <small>地域のイベント</small><strong>現在イベント情報はありません</strong>
+    <div class="preview"><small>地域のイベント</small><strong>現在イベント情報はありません</strong>
       <p>地域を設定すると、近くのイベントを探せるようになります。</p>
     </div>
   </div>
@@ -134,24 +172,18 @@ nav button.active { color:var(--sage); font-weight:700; }
   <div class="card">
     <h2>新しい予定</h2>
     <form id="scheduleForm">
-      <div class="form-group"><label for="scheduleTitle">何をする？</label><input id="scheduleTitle" type="text" placeholder="例：公園を散歩する" required></div>
+      <div class="form-group"><label for="scheduleTitle">何をする？</label><input id="scheduleTitle" placeholder="例：公園を散歩する" required></div>
       <div class="form-group"><label for="scheduleDate">日付</label><input id="scheduleDate" type="date" required></div>
-      <div class="form-group">
-        <label>時間</label>
-        <div class="time-row">
-          <div><label for="startTime">開始</label><input id="startTime" type="time" value="10:00" required></div>
-          <div><label for="endTime">終了</label><input id="endTime" type="time" value="11:00" required></div>
-        </div>
-      </div>
-      <div class="form-group"><label for="schedulePlace">場所</label><select id="schedulePlace"><option value="自宅">自宅</option><option value="屋外">屋外</option><option value="その他">その他</option></select></div>
+      <div class="form-group"><label>時間</label><div class="time-row">
+        <div><label for="startTime">開始</label><input id="startTime" type="time" value="10:00" required></div>
+        <div><label for="endTime">終了</label><input id="endTime" type="time" value="11:00" required></div>
+      </div></div>
+      <div class="form-group"><label for="schedulePlace">場所</label><select id="schedulePlace"><option>自宅</option><option>屋外</option><option>その他</option></select></div>
       <div class="form-group"><label for="scheduleMemo">メモ（任意）</label><textarea id="scheduleMemo" placeholder="持ち物や、やってみたいことなど"></textarea></div>
       <button class="primary" type="submit">予定を登録する</button>
     </form>
   </div>
-  <div class="card">
-    <h2>予定一覧</h2>
-    <div id="scheduleList"></div>
-  </div>
+  <div class="card"><h2>これからの予定</h2><div id="scheduleList"></div></div>
 </section>
 
 <section id="record" class="page">
@@ -161,44 +193,48 @@ nav button.active { color:var(--sage); font-weight:700; }
     <form id="recordForm">
       <div class="form-group">
         <label>何をした？</label>
-        <div class="mode-choice">
-          <label><input type="radio" name="recordMode" value="free" checked> 自由に記録する</label>
-          <label><input type="radio" name="recordMode" value="schedule"> MY TIMEの予定から選ぶ</label>
+        <div class="choice-row">
+          <button type="button" class="choice selected" id="freeChoice" onclick="setRecordMode('free')">自由に記録する</button>
+          <button type="button" class="choice" id="scheduleChoice" onclick="setRecordMode('schedule')">MY TIMEの予定から選ぶ</button>
         </div>
-        <div id="schedulePicker" hidden>
-          <select id="recordSchedule"><option value="">予定を選択</option></select>
-          <div class="helper">選んだ予定の内容と日付が自動で入力されます。</div>
-        </div>
-        <input id="recordTitle" type="text" placeholder="例：公園を散歩した" required>
       </div>
+      <div id="scheduleSelectGroup" class="form-group hidden">
+        <label for="recordScheduleSelect">予定を選択</label>
+        <select id="recordScheduleSelect"><option value="">予定を選んでください</option></select>
+        <div class="schedule-detail">選んだ予定の内容・日付・メモが自動で入力されます。</div>
+      </div>
+      <div class="form-group"><label for="recordTitle">体験の内容</label><input id="recordTitle" placeholder="例：公園を散歩した" required></div>
       <div class="form-group"><label for="recordDate">日付</label><input id="recordDate" type="date" required></div>
-      <div class="form-group">
-        <label for="recordDuration">所要時間</label>
-        <select id="recordDuration">
-          <option value="">選択しない</option><option>15分未満</option><option>15〜30分</option>
-          <option>30〜60分</option><option>1〜2時間</option><option>半日以上</option>
-        </select>
+      <div class="form-group"><label for="recordDuration">所要時間</label>
+        <select id="recordDuration"><option value="">選択しない</option><option>15分未満</option><option>15〜30分</option><option>30〜60分</option><option>1〜2時間</option><option>半日以上</option></select>
       </div>
-      <div class="form-group">
-        <label for="recordMood">どんな気分だった？</label>
+      <div class="form-group"><label for="recordMood">どんな気分だった？</label>
         <select id="recordMood">
-          <option value="">選択しない</option>
-          <option>とても心地よい</option>
-          <option>心地よい</option>
-          <option>どちらでもない</option>
-          <option>心地悪い</option>
-          <option>とても心地悪い</option>
+          <option value="">選択しない</option><option>とても心地よい</option><option>心地よい</option>
+          <option>どちらでもない</option><option>心地悪い</option><option>とても心地悪い</option>
         </select>
       </div>
       <div class="form-group"><label for="recordMemo">感想・気づき</label><textarea id="recordMemo" placeholder="感じたことを自由に残そう"></textarea></div>
+      <div class="form-group">
+        <label>写真（任意・最大3枚）</label>
+        <div class="schedule-detail">写真は自動で縮小して保存します。</div>
+        <div id="photoPreview" class="photo-grid"></div>
+        <label class="photo-add" for="photoInput" id="photoAddLabel">＋ 写真を追加する</label>
+        <input id="photoInput" type="file" accept="image/*" multiple hidden>
+      </div>
       <button class="primary" type="submit">記録を保存する</button>
     </form>
   </div>
 </section>
 
 <section id="reflect" class="page">
-  <h1>Reflect</h1><div class="subtitle">自分の日常を、振り返る。</div>
-  <div class="card"><div id="recordList" class="empty">日々の体験や気分の変化がここに集まります。</div></div>
+  <h1>Reflect</h1>
+  <div class="subtitle">自分の日常を、振り返る。</div>
+  <div class="card">
+    <div class="filter-row"><select id="monthFilter" onchange="renderRecords()"><option value="all">すべての記録</option></select></div>
+    <div id="recordList" class="empty">日々の体験や気分の変化がここに集まります。</div>
+  </div>
+  <div id="recordDetail" class="card hidden"></div>
 </section>
 
 <section id="mypage" class="page">
@@ -206,7 +242,6 @@ nav button.active { color:var(--sage); font-weight:700; }
   <div class="card"><div class="empty">興味や地域などの設定を追加予定です。</div></div>
 </section>
 </main>
-
 <nav>
   <button class="active" onclick="showPage('discover',this)">⌂<br>Discover</button>
   <button onclick="showPage('record',this)">＋<br>Record</button>
@@ -226,193 +261,313 @@ const activities = [
 ];
 let lastIndex = 0;
 let pendingScheduleId = null;
+let recordMode = "free";
+let selectedPhotos = [];
+let dbPromise = null;
 
-function localToday() {
+function todayString() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-}
-function changeRandom() {
-  let next;
-  do { next = Math.floor(Math.random() * activities.length); } while (next === lastIndex);
-  lastIndex = next;
-  const a = activities[next];
-  document.getElementById("randomLevel").textContent = a.level;
-  document.getElementById("randomTitle").textContent = a.title;
-  document.getElementById("randomDescription").textContent = a.desc;
 }
 function showPage(id,button) {
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   document.getElementById(id).classList.add("active");
   document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-  if (button) button.classList.add("active");
-  if (id === "mytime") renderSchedules();
-  if (id === "record") renderScheduleChoices();
-  if (id === "reflect") renderRecords();
+  if(button) button.classList.add("active");
+  else {
+    const index = {discover:0,record:1,reflect:2,mypage:3}[id];
+    document.querySelectorAll("nav button")[index]?.classList.add("active");
+  }
+  if(id==="mytime") renderSchedules();
+  if(id==="record") refreshScheduleChoices();
+  if(id==="reflect") renderRecords();
 }
 function loadData(key) {
-  try { const value = JSON.parse(localStorage.getItem(key)); return Array.isArray(value) ? value : []; }
+  try { return JSON.parse(localStorage.getItem(key)) || []; }
   catch(e) { return []; }
 }
 function saveData(key,data) { localStorage.setItem(key,JSON.stringify(data)); }
 function escapeHTML(value) {
-  return String(value || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 function formatDate(date) {
-  if (!date) return "";
-  const parts = date.split("-");
-  return `${parts[0]}年${Number(parts[1])}月${Number(parts[2])}日`;
+  if(!date) return "";
+  const d = new Date(date+"T00:00:00");
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
 }
-
+function changeRandom() {
+  let next;
+  do { next=Math.floor(Math.random()*activities.length); } while(next===lastIndex);
+  lastIndex=next;
+  const a=activities[next];
+  randomLevel.textContent=a.level; randomTitle.textContent=a.title; randomDescription.textContent=a.desc;
+}
+function renderPreview(schedules) {
+  const upcoming=schedules.filter(s=>s.date>=todayString()).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  myTimePreview.innerHTML=upcoming.length
+    ? `<small>次の予定　${formatDate(upcoming[0].date)}</small><strong>${escapeHTML(upcoming[0].title)}</strong><p>${escapeHTML(upcoming[0].start)}〜${escapeHTML(upcoming[0].end)} ・ ${escapeHTML(upcoming[0].place)}</p>`
+    : `<small>これからの予定</small><strong>自分の時間をつくってみよう</strong><p>散歩、読書、何もしない時間も。</p>`;
+}
 function renderSchedules() {
-  const allSchedules = loadData("yohakuSchedules");
-  allSchedules.forEach(s=>{ if (s.status === "skipped") delete s.status; });
-  saveData("yohakuSchedules",allSchedules);
-  const schedules = allSchedules.filter(s=>!s.status || s.status==="planned")
-    .sort((a,b)=>(a.date+(a.start||"")).localeCompare(b.date+(b.start||"")));
-  const list = document.getElementById("scheduleList");
-  if (!schedules.length) {
-    list.innerHTML = '<div class="empty">まだ予定はありません。<br>自分のための時間をつくってみよう。</div>';
-  } else {
-    list.innerHTML = schedules.map(s=>scheduleCard(s)).join("");
-  }
+  const schedules=loadData("yohakuSchedules").sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  scheduleList.innerHTML=schedules.length ? schedules.map(s=>`
+    <div class="schedule-item">
+      <div class="schedule-date">${formatDate(s.date)}　${escapeHTML(s.start)}〜${escapeHTML(s.end)}</div>
+      <div class="schedule-title">${escapeHTML(s.title)}</div>
+      <div class="schedule-detail">場所：${escapeHTML(s.place)}${s.memo?"<br>メモ："+escapeHTML(s.memo):""}</div>
+      <div class="schedule-actions">
+        <button onclick="completeSchedule('${escapeHTML(s.id)}')">実施により記録</button>
+        <button class="delete" onclick="deleteSchedule('${escapeHTML(s.id)}')">実施せず・削除</button>
+      </div>
+    </div>`).join("") : `<div class="empty">まだ予定はありません。<br>自分のための時間をつくってみよう。</div>`;
   renderPreview(schedules);
 }
-function scheduleCard(s) {
-  return `<div class="schedule-item">
-    <div class="schedule-date">${formatDate(s.date)}　${escapeHTML(s.start||"")}〜${escapeHTML(s.end||"")}</div>
-    <div class="schedule-title">${escapeHTML(s.title)}</div>
-    <div class="schedule-detail">場所：${escapeHTML(s.place||"未設定")}${s.memo?"<br>メモ："+escapeHTML(s.memo):""}</div>
-    <div class="schedule-actions">
-      <button onclick="completeSchedule('${s.id}')">実施により記録</button>
-      <button class="delete" onclick="deleteSchedule('${s.id}')">実施せず・削除</button>
-    </div>
-  </div>`;
-}
-function renderPreview(planned) {
-  const preview = document.getElementById("myTimePreview");
-  const upcoming = planned.filter(s=>s.date>=localToday());
-  if (!upcoming.length) {
-    preview.innerHTML = '<small>これからの予定</small><strong>自分の時間をつくってみよう</strong><p>散歩、読書、何もしない時間も。</p>';
-    return;
-  }
-  const s = upcoming[0];
-  preview.innerHTML = `<small>次の予定　${formatDate(s.date)}</small><strong>${escapeHTML(s.title)}</strong><p>${escapeHTML(s.start||"")}〜${escapeHTML(s.end||"")} ・ ${escapeHTML(s.place||"")}</p>`;
-}
-document.getElementById("scheduleForm").addEventListener("submit",function(e) {
+scheduleForm.addEventListener("submit",e=>{
   e.preventDefault();
-  const date = document.getElementById("scheduleDate").value;
-  const start = document.getElementById("startTime").value;
-  const end = document.getElementById("endTime").value;
-  if (end <= start) { alert("終了時刻は開始時刻より後に設定してね。"); return; }
-  const schedules = loadData("yohakuSchedules");
-  schedules.push({
-    id:Date.now().toString(), title:document.getElementById("scheduleTitle").value.trim(),
-    date,start,end,place:document.getElementById("schedulePlace").value,
-    memo:document.getElementById("scheduleMemo").value.trim(),status:"planned"
-  });
+  const date=scheduleDate.value,start=startTime.value,end=endTime.value;
+  if(end<=start) { alert("終了時刻は開始時刻より後に設定してね。"); return; }
+  const schedules=loadData("yohakuSchedules");
+  schedules.push({id:Date.now().toString(),title:scheduleTitle.value.trim(),date,start,end,place:schedulePlace.value,memo:scheduleMemo.value.trim()});
   saveData("yohakuSchedules",schedules);
-  this.reset();
-  document.getElementById("scheduleDate").value = localToday();
-  document.getElementById("startTime").value = "10:00";
-  document.getElementById("endTime").value = "11:00";
-  renderSchedules();
-  alert("予定を登録したよ！");
+  scheduleForm.reset(); scheduleDate.value=todayString(); startTime.value="10:00"; endTime.value="11:00";
+  renderSchedules(); alert("予定を登録したよ！");
 });
 function deleteSchedule(id) {
-  if (!confirm("実施せず、この予定を削除する？\n予定一覧から削除されます。")) return;
+  if(!confirm("この予定を削除する？")) return;
   saveData("yohakuSchedules",loadData("yohakuSchedules").filter(s=>s.id!==id));
   renderSchedules();
-  renderScheduleChoices();
 }
 function completeSchedule(id) {
-  const s = loadData("yohakuSchedules").find(item=>item.id===id);
-  if (!s) return;
-  pendingScheduleId = id;
-  document.querySelector('input[name="recordMode"][value="schedule"]').checked = true;
-  document.getElementById("schedulePicker").hidden = false;
-  document.getElementById("recordSchedule").value = id;
-  fillRecordFromSchedule(s);
-  showPage("record",document.querySelectorAll("nav button")[1]);
+  const s=loadData("yohakuSchedules").find(x=>x.id===id);
+  if(!s) return;
+  pendingScheduleId=id;
+  setRecordMode("schedule");
+  refreshScheduleChoices();
+  recordScheduleSelect.value=id;
+  fillSchedule(s);
+  showPage("record");
 }
-function renderScheduleChoices() {
-  const select = document.getElementById("recordSchedule");
-  const current = pendingScheduleId || select.value;
-  const planned = loadData("yohakuSchedules").filter(s=>!s.status || s.status==="planned");
-  select.innerHTML = '<option value="">予定を選択</option>' +
-    planned.map(s=>`<option value="${escapeHTML(s.id)}">${escapeHTML(formatDate(s.date)+"："+s.title)}</option>`).join("");
-  if (current && planned.some(s=>s.id===current)) select.value = current;
+function setRecordMode(mode) {
+  recordMode=mode;
+  freeChoice.classList.toggle("selected",mode==="free");
+  scheduleChoice.classList.toggle("selected",mode==="schedule");
+  scheduleSelectGroup.classList.toggle("hidden",mode!=="schedule");
+  if(mode==="schedule") refreshScheduleChoices();
+  else { pendingScheduleId=null; }
 }
-function fillRecordFromSchedule(s) {
-  document.getElementById("recordTitle").value = s.title || "";
-  document.getElementById("recordDate").value = s.date || localToday();
-  document.getElementById("recordMemo").value = s.memo || "";
+function refreshScheduleChoices() {
+  const schedules=loadData("yohakuSchedules");
+  const current=recordScheduleSelect.value;
+  recordScheduleSelect.innerHTML='<option value="">予定を選んでください</option>'+schedules.map(s=>
+    `<option value="${escapeHTML(s.id)}">${escapeHTML(formatDate(s.date))}：${escapeHTML(s.title)}</option>`).join("");
+  if(current && schedules.some(s=>s.id===current)) recordScheduleSelect.value=current;
 }
-document.querySelectorAll('input[name="recordMode"]').forEach(radio=>radio.addEventListener("change",function() {
-  const useSchedule = this.value === "schedule";
-  document.getElementById("schedulePicker").hidden = !useSchedule;
-  if (!useSchedule) {
-    pendingScheduleId = null;
-    document.getElementById("recordSchedule").value = "";
-  }
-}));
-document.getElementById("recordSchedule").addEventListener("change",function() {
-  pendingScheduleId = this.value || null;
-  if (pendingScheduleId) {
-    const s = loadData("yohakuSchedules").find(item=>item.id===pendingScheduleId);
-    if (s) fillRecordFromSchedule(s);
-  }
+function fillSchedule(s) {
+  if(!s) return;
+  recordTitle.value=s.title||"";
+  recordDate.value=s.date||todayString();
+  recordMemo.value=s.memo||"";
+  pendingScheduleId=s.id;
+}
+recordScheduleSelect.addEventListener("change",()=>{
+  const s=loadData("yohakuSchedules").find(x=>x.id===recordScheduleSelect.value);
+  if(s) fillSchedule(s);
+  else pendingScheduleId=null;
 });
-document.getElementById("recordForm").addEventListener("submit",function(e) {
-  e.preventDefault();
-  const title = document.getElementById("recordTitle").value.trim();
-  if (!title) { alert("活動内容を入力してね。"); return; }
-  const mode = document.querySelector('input[name="recordMode"]:checked').value;
-  if (mode === "schedule" && !pendingScheduleId) { alert("MY TIMEの予定を選択してね。"); return; }
-  const records = loadData("yohakuRecords");
-  const recordId = Date.now().toString();
-  records.push({
-    id:recordId, scheduleId:pendingScheduleId,
-    title, date:document.getElementById("recordDate").value,
-    duration:document.getElementById("recordDuration").value,
-    mood:document.getElementById("recordMood").value,
-    memo:document.getElementById("recordMemo").value.trim()
+
+function openPhotoDB() {
+  if(!("indexedDB" in window)) return Promise.reject(new Error("このブラウザでは写真保存に対応していません。"));
+  if(!dbPromise) dbPromise=new Promise((resolve,reject)=>{
+    const req=indexedDB.open("YOHakuPhotos",1);
+    req.onupgradeneeded=()=>{
+      const db=req.result;
+      if(!db.objectStoreNames.contains("photos")) db.createObjectStore("photos",{keyPath:"id"});
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
   });
-  saveData("yohakuRecords",records);
-  if (pendingScheduleId) {
-    const schedules = loadData("yohakuSchedules").filter(item=>item.id!==pendingScheduleId);
-    saveData("yohakuSchedules",schedules);
-  }
-  pendingScheduleId = null;
-  this.reset();
-  document.querySelector('input[name="recordMode"][value="free"]').checked = true;
-  document.getElementById("schedulePicker").hidden = true;
-  document.getElementById("recordSchedule").value = "";
-  document.getElementById("recordDate").value = localToday();
-  alert("体験を記録したよ！");
-  showPage("reflect",document.querySelectorAll("nav button")[2]);
-});
-function renderRecords() {
-  const records = loadData("yohakuRecords").sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-  const list = document.getElementById("recordList");
-  if (!records.length) {
-    list.className="empty"; list.textContent="まだ記録はありません。体験を残してみよう。"; return;
-  }
-  list.className="";
-  list.innerHTML = records.map(r=>`
-    <div class="schedule-item">
-      <div class="schedule-date">${formatDate(r.date)}</div>
-      <div class="schedule-title">${escapeHTML(r.title)}</div>
-      <div class="schedule-detail">
-        ${r.duration?"所要時間："+escapeHTML(r.duration)+"<br>":""}
-        ${r.mood?"気分："+escapeHTML(r.mood)+"<br>":""}
-        ${r.memo?escapeHTML(r.memo):""}
-      </div>
-    </div>`).join("");
+  return dbPromise;
 }
-document.getElementById("scheduleDate").value = localToday();
-document.getElementById("recordDate").value = localToday();
-document.getElementById("schedulePicker").hidden = true;
+async function putPhoto(id,blob) {
+  const db=await openPhotoDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction("photos","readwrite");
+    tx.objectStore("photos").put({id,blob});
+    tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error);
+  });
+}
+async function getPhoto(id) {
+  const db=await openPhotoDB();
+  return new Promise((resolve,reject)=>{
+    const req=db.transaction("photos","readonly").objectStore("photos").get(id);
+    req.onsuccess=()=>resolve(req.result?.blob||null);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function deletePhoto(id) {
+  const db=await openPhotoDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction("photos","readwrite");
+    tx.objectStore("photos").delete(id);
+    tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error);
+  });
+}
+function compressImage(file) {
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{
+      const max=1280,scale=Math.min(1,max/Math.max(img.width,img.height));
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.round(img.width*scale); canvas.height=Math.round(img.height*scale);
+      const ctx=canvas.getContext("2d");
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      canvas.toBlob(blob=>{
+        URL.revokeObjectURL(url);
+        if(blob) resolve(blob); else reject(new Error("写真を圧縮できませんでした。"));
+      },"image/jpeg",0.75);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("写真を読み込めませんでした。"));};
+    img.src=url;
+  });
+}
+photoInput.addEventListener("change",async()=>{
+  const files=Array.from(photoInput.files||[]);
+  photoInput.value="";
+  const room=3-selectedPhotos.length;
+  if(files.length>room) alert(`写真は最大3枚までです。あと${room}枚追加できます。`);
+  for(const file of files.slice(0,room)) {
+    if(!file.type.startsWith("image/")) continue;
+    try {
+      const blob=await compressImage(file);
+      selectedPhotos.push({id:"photo_"+Date.now()+"_"+Math.random().toString(36).slice(2),blob});
+    } catch(e) { alert(e.message); }
+  }
+  renderPhotoPreview();
+});
+function renderPhotoPreview() {
+  photoPreview.innerHTML=selectedPhotos.map((p,i)=>{
+    const url=URL.createObjectURL(p.blob);
+    return `<div class="photo-box"><img src="${url}" alt="添付写真"><button type="button" onclick="removeSelectedPhoto(${i})">×</button></div>`;
+  }).join("");
+  photoAddLabel.classList.toggle("hidden",selectedPhotos.length>=3);
+}
+function removeSelectedPhoto(i) {
+  selectedPhotos.splice(i,1); renderPhotoPreview();
+}
+async function saveRecordPhotos(recordId) {
+  const ids=[];
+  for(const p of selectedPhotos) { await putPhoto(p.id,p.blob); ids.push(p.id); }
+  return ids;
+}
+recordForm.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const btn=recordForm.querySelector('button[type="submit"]');
+  btn.disabled=true; btn.textContent="保存中…";
+  try {
+    const photoIds=await saveRecordPhotos("new");
+    const records=loadData("yohakuRecords");
+    const recordId="record_"+Date.now();
+    const savedPhotos=[];
+    for(const p of selectedPhotos) {
+      await putPhoto(p.id,p.blob); savedPhotos.push(p.id);
+    }
+    const record={
+      id:recordId,title:recordTitle.value.trim(),date:recordDate.value,
+      duration:recordDuration.value,mood:recordMood.value,
+      memo:recordMemo.value.trim(),photoIds:savedPhotos
+    };
+    records.push(record);
+    saveData("yohakuRecords",records);
+    if(pendingScheduleId) {
+      saveData("yohakuSchedules",loadData("yohakuSchedules").filter(s=>s.id!==pendingScheduleId));
+    }
+    pendingScheduleId=null; selectedPhotos=[];
+    recordForm.reset(); recordDate.value=todayString();
+    setRecordMode("free"); renderPhotoPreview();
+    alert("体験を記録したよ！");
+    showPage("reflect");
+  } catch(err) {
+    alert("保存できませんでした。写真の容量やブラウザの保存状態を確認してね。");
+  } finally {
+    btn.disabled=false; btn.textContent="記録を保存する";
+  }
+});
+function monthKey(date) { return date ? date.slice(0,7) : ""; }
+function updateMonthFilter(records) {
+  const select=monthFilter,previous=select.value;
+  const months=[...new Set(records.map(r=>monthKey(r.date)).filter(Boolean))].sort().reverse();
+  select.innerHTML='<option value="all">すべての記録</option>'+months.map(m=>{
+    const [y,mo]=m.split("-");
+    return `<option value="${m}">${y}年${Number(mo)}月</option>`;
+  }).join("");
+  if(months.includes(previous)) select.value=previous;
+}
+async function firstPhotoUrl(record) {
+  if(!record.photoIds?.length) return null;
+  try {
+    const blob=await getPhoto(record.photoIds[0]);
+    return blob?URL.createObjectURL(blob):null;
+  } catch(e) { return null; }
+}
+async function renderRecords() {
+  const all=loadData("yohakuRecords").sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  updateMonthFilter(all);
+  const filter=monthFilter.value;
+  const records=filter==="all"?all:all.filter(r=>monthKey(r.date)===filter);
+  recordList.className="";
+  if(!records.length) {
+    recordList.innerHTML='<div class="empty">まだ記録はありません。<br>体験を残してみよう。</div>';
+    return;
+  }
+  recordList.innerHTML=records.map(r=>`
+    <div class="record-row" onclick="openRecordDetail('${escapeHTML(r.id||"")}')">
+      <div class="record-placeholder" id="thumb_${escapeHTML(r.id||"")}">○</div>
+      <div class="record-info"><strong>${escapeHTML(r.title)}</strong>
+        <small>${escapeHTML(formatDate(r.date))}${r.mood?" ・ "+escapeHTML(r.mood):""}</small></div>
+      <div class="record-arrow">›</div>
+    </div>`).join("");
+  for(const r of records) {
+    if(!r.id) continue;
+    const url=await firstPhotoUrl(r);
+    const holder=document.getElementById("thumb_"+r.id);
+    if(url && holder) {
+      const img=document.createElement("img");
+      img.className="record-thumb"; img.src=url; img.alt="記録写真";
+      holder.replaceWith(img);
+    }
+  }
+}
+async function openRecordDetail(id) {
+  const r=loadData("yohakuRecords").find(x=>x.id===id);
+  if(!r) return;
+  recordDetail.classList.remove("hidden");
+  recordDetail.innerHTML=`
+    <button class="back" onclick="closeRecordDetail()">‹ 記録一覧に戻る</button>
+    <div class="schedule-date">${escapeHTML(formatDate(r.date))}</div>
+    <h2 style="margin-top:8px">${escapeHTML(r.title)}</h2>
+    <div id="detailPhotos" class="detail-photo-grid"></div>
+    ${r.duration?`<div class="detail-label">所要時間</div><div class="detail-text">${escapeHTML(r.duration)}</div>`:""}
+    ${r.mood?`<div class="detail-label">気分</div><div class="detail-text">${escapeHTML(r.mood)}</div>`:""}
+    ${r.memo?`<div class="detail-label">感想・気づき</div><div class="detail-text">${escapeHTML(r.memo)}</div>`:""}
+  `;
+  for(const id of (r.photoIds||[])) {
+    const blob=await getPhoto(id);
+    if(blob) {
+      const img=document.createElement("img");
+      img.src=URL.createObjectURL(blob); img.alt="体験の写真";
+      detailPhotos.appendChild(img);
+    }
+  }
+  recordDetail.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closeRecordDetail() {
+  recordDetail.classList.add("hidden");
+  recordDetail.innerHTML="";
+}
+scheduleDate.value=todayString();
+recordDate.value=todayString();
 renderSchedules();
+renderPhotoPreview();
 </script>
 </body>
 </html>
