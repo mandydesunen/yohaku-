@@ -11,20 +11,22 @@
   --beige:#D9CBB7; --charcoal:#45483F;
 }
 * { box-sizing:border-box; }
+html { overflow-x:hidden; }
 body {
-  margin:0; background:var(--ivory); color:var(--charcoal);
+  margin:0; width:100%; overflow-x:hidden;
+  background:var(--ivory); color:var(--charcoal);
   font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
 }
 header { padding:25px 22px 14px; }
 .logo { font-size:27px; font-weight:650; letter-spacing:2px; }
 .tagline { color:var(--sage); font-size:12px; margin-top:5px; }
-main { max-width:650px; margin:auto; padding:8px 18px 110px; }
+main { width:100%; max-width:650px; margin:auto; padding:8px 18px 110px; }
 h1 { font-size:23px; font-weight:500; margin:12px 0 7px; }
 h2 { font-size:17px; margin:0 0 12px; }
 .subtitle { font-size:13px; color:#858477; margin-bottom:22px; }
 .card {
-  background:white; border-radius:18px; padding:18px;
-  margin-bottom:15px; box-shadow:0 3px 12px #45483F08;
+  width:100%; min-width:0; background:white; border-radius:18px;
+  padding:18px; margin-bottom:15px; box-shadow:0 3px 12px #45483F08;
 }
 .card-top { display:flex; align-items:center; justify-content:space-between; }
 .card-top h2 { margin:0; letter-spacing:1px; }
@@ -52,7 +54,7 @@ nav button.active { color:var(--sage); font-weight:700; }
 .page { display:none; }
 .page.active { display:block; }
 .empty { padding:24px 10px; text-align:center; color:#858477; font-size:13px; line-height:1.8; }
-.form-group { margin:17px 0; }
+.form-group { width:100%; min-width:0; margin:17px 0; }
 .form-group label { display:block; font-size:13px; font-weight:600; margin-bottom:7px; }
 .form-group input,.form-group select,.form-group textarea {
   display:block; width:100%; max-width:100%; min-width:0;
@@ -60,9 +62,15 @@ nav button.active { color:var(--sage); font-weight:700; }
   background:#FCFBF8; color:var(--charcoal); font-size:16px;
   font-family:inherit;
 }
+.form-group input[type="date"],.form-group input[type="time"] {
+  display:block; width:100%; min-width:0; max-width:100%;
+  min-inline-size:0; -webkit-appearance:none; appearance:none;
+  text-align:left;
+}
 .form-group textarea { min-height:85px; resize:vertical; }
-.time-row { display:flex; gap:10px; }
-.time-row > div { flex:1; min-width:0; }
+.time-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; width:100%; }
+.time-row > div { min-width:0; width:100%; }
+.time-row input { min-width:0 !important; width:100% !important; }
 .primary {
   width:100%; border:0; border-radius:12px; background:var(--sage);
   color:white; padding:15px; font-size:14px; font-weight:650; margin-top:10px;
@@ -72,9 +80,7 @@ nav button.active { color:var(--sage); font-weight:700; }
   background:transparent; color:var(--charcoal); padding:12px;
   font-size:13px; margin-top:9px;
 }
-.schedule-item {
-  background:var(--ivory); border-radius:13px; padding:15px; margin:12px 0;
-}
+.schedule-item { background:var(--ivory); border-radius:13px; padding:15px; margin:12px 0; }
 .schedule-date { font-size:11px; color:var(--sage); }
 .schedule-title { font-size:15px; font-weight:650; margin:7px 0; }
 .schedule-detail { font-size:12px; color:#77766D; line-height:1.7; }
@@ -90,39 +96,48 @@ nav button.active { color:var(--sage); font-weight:700; }
   border-radius:11px; padding:12px 8px; font-size:12px;
 }
 .choice.selected { background:#EDF1EA; border-color:var(--sage); color:var(--sage); font-weight:700; }
-.photo-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
-.photo-box { position:relative; aspect-ratio:1; border-radius:10px; overflow:hidden; background:var(--ivory); }
+.photo-preview { display:flex; justify-content:center; margin-top:12px; }
+.photo-box { position:relative; width:100%; max-width:190px; aspect-ratio:1; border-radius:12px; overflow:hidden; background:var(--ivory); }
 .photo-box img { width:100%; height:100%; object-fit:cover; }
 .photo-box button {
-  position:absolute; top:4px; right:4px; border:0; border-radius:50%;
-  width:25px; height:25px; background:#45483FCC; color:white;
+  position:absolute; top:7px; right:7px; border:0; border-radius:50%;
+  width:28px; height:28px; background:#45483FCC; color:white; font-size:18px;
 }
 .photo-add {
-  display:flex; align-items:center; justify-content:center; min-height:75px;
-  border:1px dashed var(--beige); border-radius:11px; color:var(--sage);
-  font-size:12px; background:#FCFBF8;
+  display:flex; align-items:center; justify-content:center;
+  width:100%; min-height:65px; text-align:center;
+  border:1px dashed var(--beige); border-radius:11px;
+  color:var(--sage); font-size:13px; background:#FCFBF8;
+  margin-top:10px;
 }
 .record-row {
   display:flex; align-items:center; gap:12px; padding:12px 0;
   border-bottom:1px solid #eee9df; cursor:pointer;
 }
-.record-thumb {
-  width:58px; height:58px; flex:0 0 58px; border-radius:10px;
-  background:var(--ivory); object-fit:cover;
+.record-thumb,.record-placeholder {
+  width:54px; height:54px; flex:0 0 54px; border-radius:10px;
+  object-fit:cover;
 }
 .record-placeholder {
-  width:58px; height:58px; flex:0 0 58px; border-radius:10px;
   background:var(--ivory); display:flex; align-items:center;
-  justify-content:center; color:#aaa48f; font-size:20px;
+  justify-content:center; color:#aaa48f; font-size:19px;
 }
 .record-info { min-width:0; flex:1; }
 .record-info strong { display:block; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .record-info small { display:block; color:#858477; font-size:11px; margin-top:5px; }
 .record-arrow { color:#aaa48f; font-size:18px; }
-.filter-row { display:flex; gap:8px; align-items:center; margin:12px 0; }
-.filter-row select { flex:1; min-width:0; padding:10px; border:1px solid var(--beige); border-radius:9px; background:#FCFBF8; font-size:14px; }
-.detail-photo-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:12px 0; }
-.detail-photo-grid img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:11px; }
+.month-group { border-bottom:1px solid #eee9df; }
+.month-summary {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 2px; cursor:pointer; list-style:none;
+  font-size:14px; font-weight:650;
+}
+.month-summary::-webkit-details-marker { display:none; }
+.month-summary::after { content:"＋"; color:var(--sage); font-size:16px; }
+.month-group[open] > .month-summary::after { content:"−"; }
+.month-count { color:#858477; font-size:11px; font-weight:400; margin-left:auto; margin-right:12px; }
+.month-records { padding:0 2px 8px; }
+.detail-photo { width:100%; max-height:340px; object-fit:cover; border-radius:12px; margin:12px 0; }
 .detail-text { font-size:13px; line-height:1.8; white-space:pre-wrap; overflow-wrap:anywhere; }
 .detail-label { color:var(--sage); font-size:11px; margin:14px 0 4px; }
 .hidden { display:none !important; }
@@ -216,11 +231,11 @@ nav button.active { color:var(--sage); font-weight:700; }
       </div>
       <div class="form-group"><label for="recordMemo">感想・気づき</label><textarea id="recordMemo" placeholder="感じたことを自由に残そう"></textarea></div>
       <div class="form-group">
-        <label>写真（任意・最大3枚）</label>
+        <label>写真（任意・1枚）</label>
         <div class="schedule-detail">写真は自動で縮小して保存します。</div>
-        <div id="photoPreview" class="photo-grid"></div>
+        <div id="photoPreview" class="photo-preview"></div>
         <label class="photo-add" for="photoInput" id="photoAddLabel">＋ 写真を追加する</label>
-        <input id="photoInput" type="file" accept="image/*" multiple hidden>
+        <input id="photoInput" type="file" accept="image/*" hidden>
       </div>
       <button class="primary" type="submit">記録を保存する</button>
     </form>
@@ -231,7 +246,6 @@ nav button.active { color:var(--sage); font-weight:700; }
   <h1>Reflect</h1>
   <div class="subtitle">自分の日常を、振り返る。</div>
   <div class="card">
-    <div class="filter-row"><select id="monthFilter" onchange="renderRecords()"><option value="all">すべての記録</option></select></div>
     <div id="recordList" class="empty">日々の体験や気分の変化がここに集まります。</div>
   </div>
   <div id="recordDetail" class="card hidden"></div>
@@ -262,7 +276,8 @@ const activities = [
 let lastIndex = 0;
 let pendingScheduleId = null;
 let recordMode = "free";
-let selectedPhotos = [];
+let selectedPhoto = null;
+let previewUrl = null;
 let dbPromise = null;
 
 function todayString() {
@@ -275,7 +290,7 @@ function showPage(id,button) {
   document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
   if(button) button.classList.add("active");
   else {
-    const index = {discover:0,record:1,reflect:2,mypage:3}[id];
+    const index={discover:0,record:1,reflect:2,mypage:3}[id];
     document.querySelectorAll("nav button")[index]?.classList.add("active");
   }
   if(id==="mytime") renderSchedules();
@@ -292,7 +307,8 @@ function escapeHTML(value) {
 }
 function formatDate(date) {
   if(!date) return "";
-  const d = new Date(date+"T00:00:00");
+  const d=new Date(date+"T00:00:00");
+  if(Number.isNaN(d.getTime())) return date;
   return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
 }
 function changeRandom() {
@@ -404,21 +420,14 @@ async function getPhoto(id) {
     req.onerror=()=>reject(req.error);
   });
 }
-async function deletePhoto(id) {
-  const db=await openPhotoDB();
-  return new Promise((resolve,reject)=>{
-    const tx=db.transaction("photos","readwrite");
-    tx.objectStore("photos").delete(id);
-    tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error);
-  });
-}
 function compressImage(file) {
   return new Promise((resolve,reject)=>{
     const url=URL.createObjectURL(file),img=new Image();
     img.onload=()=>{
       const max=1280,scale=Math.min(1,max/Math.max(img.width,img.height));
       const canvas=document.createElement("canvas");
-      canvas.width=Math.round(img.width*scale); canvas.height=Math.round(img.height*scale);
+      canvas.width=Math.round(img.width*scale);
+      canvas.height=Math.round(img.height*scale);
       const ctx=canvas.getContext("2d");
       ctx.drawImage(img,0,0,canvas.width,canvas.height);
       canvas.toBlob(blob=>{
@@ -431,76 +440,101 @@ function compressImage(file) {
   });
 }
 photoInput.addEventListener("change",async()=>{
-  const files=Array.from(photoInput.files||[]);
+  const file=photoInput.files?.[0];
   photoInput.value="";
-  const room=3-selectedPhotos.length;
-  if(files.length>room) alert(`写真は最大3枚までです。あと${room}枚追加できます。`);
-  for(const file of files.slice(0,room)) {
-    if(!file.type.startsWith("image/")) continue;
-    try {
-      const blob=await compressImage(file);
-      selectedPhotos.push({id:"photo_"+Date.now()+"_"+Math.random().toString(36).slice(2),blob});
-    } catch(e) { alert(e.message); }
-  }
-  renderPhotoPreview();
+  if(!file || !file.type.startsWith("image/")) return;
+  try {
+    const blob=await compressImage(file);
+    selectedPhoto={id:"photo_"+Date.now()+"_"+Math.random().toString(36).slice(2),blob};
+    renderPhotoPreview();
+  } catch(e) { alert(e.message); }
 });
 function renderPhotoPreview() {
-  photoPreview.innerHTML=selectedPhotos.map((p,i)=>{
-    const url=URL.createObjectURL(p.blob);
-    return `<div class="photo-box"><img src="${url}" alt="添付写真"><button type="button" onclick="removeSelectedPhoto(${i})">×</button></div>`;
-  }).join("");
-  photoAddLabel.classList.toggle("hidden",selectedPhotos.length>=3);
-}
-function removeSelectedPhoto(i) {
-  selectedPhotos.splice(i,1); renderPhotoPreview();
-}
-async function saveRecordPhotos(recordId) {
-  const ids=[];
-  for(const p of selectedPhotos) { await putPhoto(p.id,p.blob); ids.push(p.id); }
-  return ids;
+  if(previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl=null;
+  photoPreview.innerHTML="";
+  if(selectedPhoto) {
+    previewUrl=URL.createObjectURL(selectedPhoto.blob);
+    const box=document.createElement("div");
+    box.className="photo-box";
+    const img=document.createElement("img");
+    img.src=previewUrl; img.alt="添付写真";
+    const remove=document.createElement("button");
+    remove.type="button"; remove.textContent="×";
+    remove.setAttribute("aria-label","写真を削除");
+    remove.onclick=()=>{
+      selectedPhoto=null;
+      renderPhotoPreview();
+    };
+    box.append(img,remove);
+    photoPreview.appendChild(box);
+    photoAddLabel.classList.add("hidden");
+  } else {
+    photoAddLabel.classList.remove("hidden");
+  }
 }
 recordForm.addEventListener("submit",async e=>{
   e.preventDefault();
   const btn=recordForm.querySelector('button[type="submit"]');
   btn.disabled=true; btn.textContent="保存中…";
+  let photoSaved=false;
   try {
-    const photoIds=await saveRecordPhotos("new");
-    const records=loadData("yohakuRecords");
     const recordId="record_"+Date.now();
-    const savedPhotos=[];
-    for(const p of selectedPhotos) {
-      await putPhoto(p.id,p.blob); savedPhotos.push(p.id);
+    const photoIds=[];
+    if(selectedPhoto) {
+      await putPhoto(selectedPhoto.id,selectedPhoto.blob);
+      photoSaved=true;
+      photoIds.push(selectedPhoto.id);
     }
-    const record={
+    const records=loadData("yohakuRecords");
+    records.push({
       id:recordId,title:recordTitle.value.trim(),date:recordDate.value,
       duration:recordDuration.value,mood:recordMood.value,
-      memo:recordMemo.value.trim(),photoIds:savedPhotos
-    };
-    records.push(record);
+      memo:recordMemo.value.trim(),photoIds
+    });
     saveData("yohakuRecords",records);
     if(pendingScheduleId) {
       saveData("yohakuSchedules",loadData("yohakuSchedules").filter(s=>s.id!==pendingScheduleId));
     }
-    pendingScheduleId=null; selectedPhotos=[];
+    pendingScheduleId=null; selectedPhoto=null;
     recordForm.reset(); recordDate.value=todayString();
     setRecordMode("free"); renderPhotoPreview();
     alert("体験を記録したよ！");
     showPage("reflect");
   } catch(err) {
-    alert("保存できませんでした。写真の容量やブラウザの保存状態を確認してね。");
+    alert("保存できませんでした。ブラウザの保存容量や設定を確認してね。");
+    if(photoSaved && selectedPhoto) {
+      try {
+        const db=await openPhotoDB();
+        const tx=db.transaction("photos","readwrite");
+        tx.objectStore("photos").delete(selectedPhoto.id);
+      } catch(e) {}
+    }
   } finally {
     btn.disabled=false; btn.textContent="記録を保存する";
   }
 });
-function monthKey(date) { return date ? date.slice(0,7) : ""; }
-function updateMonthFilter(records) {
-  const select=monthFilter,previous=select.value;
-  const months=[...new Set(records.map(r=>monthKey(r.date)).filter(Boolean))].sort().reverse();
-  select.innerHTML='<option value="all">すべての記録</option>'+months.map(m=>{
-    const [y,mo]=m.split("-");
-    return `<option value="${m}">${y}年${Number(mo)}月</option>`;
-  }).join("");
-  if(months.includes(previous)) select.value=previous;
+
+/* 以前の記録にIDがない場合も、既存データを残したまま補完する */
+function loadRecordsWithIds() {
+  const records=loadData("yohakuRecords");
+  let changed=false;
+  const used=new Set();
+  records.forEach((r,i)=>{
+    if(!r.id || used.has(String(r.id))) {
+      r.id="legacy_"+Date.now()+"_"+i+"_"+Math.random().toString(36).slice(2,7);
+      changed=true;
+    }
+    used.add(String(r.id));
+  });
+  if(changed) saveData("yohakuRecords",records);
+  return records;
+}
+function monthKey(date) { return date ? date.slice(0,7) : "日付未設定"; }
+function monthLabel(key) {
+  if(key==="日付未設定") return key;
+  const [y,m]=key.split("-");
+  return `${y}年${Number(m)}月`;
 }
 async function firstPhotoUrl(record) {
   if(!record.photoIds?.length) return null;
@@ -510,24 +544,41 @@ async function firstPhotoUrl(record) {
   } catch(e) { return null; }
 }
 async function renderRecords() {
-  const all=loadData("yohakuRecords").sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-  updateMonthFilter(all);
-  const filter=monthFilter.value;
-  const records=filter==="all"?all:all.filter(r=>monthKey(r.date)===filter);
-  recordList.className="";
-  if(!records.length) {
-    recordList.innerHTML='<div class="empty">まだ記録はありません。<br>体験を残してみよう。</div>';
+  const all=loadRecordsWithIds().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  recordDetail.classList.add("hidden");
+  recordDetail.innerHTML="";
+  if(!all.length) {
+    recordList.className="empty";
+    recordList.innerHTML="まだ記録はありません。<br>体験を残してみよう。";
     return;
   }
-  recordList.innerHTML=records.map(r=>`
-    <div class="record-row" onclick="openRecordDetail('${escapeHTML(r.id||"")}')">
-      <div class="record-placeholder" id="thumb_${escapeHTML(r.id||"")}">○</div>
-      <div class="record-info"><strong>${escapeHTML(r.title)}</strong>
-        <small>${escapeHTML(formatDate(r.date))}${r.mood?" ・ "+escapeHTML(r.mood):""}</small></div>
-      <div class="record-arrow">›</div>
-    </div>`).join("");
-  for(const r of records) {
-    if(!r.id) continue;
+  const groups={};
+  all.forEach(r=>{
+    const key=monthKey(r.date);
+    if(!groups[key]) groups[key]=[];
+    groups[key].push(r);
+  });
+  const keys=Object.keys(groups).sort((a,b)=>b.localeCompare(a));
+  recordList.className="";
+  recordList.innerHTML=keys.map((key,index)=>`
+    <details class="month-group" ${index===0?"open":""}>
+      <summary class="month-summary">
+        ${escapeHTML(monthLabel(key))}
+        <span class="month-count">${groups[key].length}件</span>
+      </summary>
+      <div class="month-records">
+        ${groups[key].map(r=>`
+          <div class="record-row" onclick="openRecordDetail('${escapeHTML(r.id)}')">
+            <div class="record-placeholder" id="thumb_${escapeHTML(r.id)}">${r.photoIds?.length?"▧":"○"}</div>
+            <div class="record-info">
+              <strong>${escapeHTML(r.title)}</strong>
+              <small>${escapeHTML(formatDate(r.date))}${r.mood?" ・ "+escapeHTML(r.mood):""}</small>
+            </div>
+            <div class="record-arrow">›</div>
+          </div>`).join("")}
+      </div>
+    </details>`).join("");
+  for(const r of all) {
     const url=await firstPhotoUrl(r);
     const holder=document.getElementById("thumb_"+r.id);
     if(url && holder) {
@@ -538,25 +589,32 @@ async function renderRecords() {
   }
 }
 async function openRecordDetail(id) {
-  const r=loadData("yohakuRecords").find(x=>x.id===id);
-  if(!r) return;
+  const r=loadRecordsWithIds().find(x=>String(x.id)===String(id));
+  if(!r) {
+    alert("この記録を見つけられませんでした。Reflectを再読み込みしてね。");
+    return;
+  }
   recordDetail.classList.remove("hidden");
   recordDetail.innerHTML=`
     <button class="back" onclick="closeRecordDetail()">‹ 記録一覧に戻る</button>
     <div class="schedule-date">${escapeHTML(formatDate(r.date))}</div>
     <h2 style="margin-top:8px">${escapeHTML(r.title)}</h2>
-    <div id="detailPhotos" class="detail-photo-grid"></div>
+    <div id="detailPhoto"></div>
     ${r.duration?`<div class="detail-label">所要時間</div><div class="detail-text">${escapeHTML(r.duration)}</div>`:""}
     ${r.mood?`<div class="detail-label">気分</div><div class="detail-text">${escapeHTML(r.mood)}</div>`:""}
     ${r.memo?`<div class="detail-label">感想・気づき</div><div class="detail-text">${escapeHTML(r.memo)}</div>`:""}
   `;
-  for(const id of (r.photoIds||[])) {
-    const blob=await getPhoto(id);
-    if(blob) {
-      const img=document.createElement("img");
-      img.src=URL.createObjectURL(blob); img.alt="体験の写真";
-      detailPhotos.appendChild(img);
-    }
+  if(r.photoIds?.length) {
+    try {
+      const blob=await getPhoto(r.photoIds[0]);
+      if(blob) {
+        const img=document.createElement("img");
+        img.className="detail-photo";
+        img.src=URL.createObjectURL(blob);
+        img.alt="体験の写真";
+        detailPhoto.appendChild(img);
+      }
+    } catch(e) {}
   }
   recordDetail.scrollIntoView({behavior:"smooth",block:"start"});
 }
