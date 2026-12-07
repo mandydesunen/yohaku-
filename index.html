@@ -46,12 +46,21 @@ h2 { font-size:17px; margin:0 0 12px; }
 }
 .local-link { margin-top:13px; }
 .random-schedule {
-  display:block; width:100%; margin-top:15px; padding:12px;
-  border:1px solid var(--sage); border-radius:11px;
-  background:#EDF1EA; color:var(--sage);
-  font-size:13px; font-weight:650; cursor:pointer;
+  display:block;
+  width:auto;
+  margin-top:0;
+  padding:13px 0 0;
+  border:0;
+  border-radius:0;
+  background:none;
+  color:var(--sage);
+  font-size:13px;
+  font-weight:650;
+  text-align:left;
+  cursor:pointer;
 }
 .random-schedule:disabled { opacity:.5; }
+.random-schedule:active { opacity:.65; }
 nav {
   position:fixed; z-index:10; bottom:0; left:0; right:0;
   background:#FFFFFFF5; display:flex; justify-content:space-around;
@@ -252,7 +261,7 @@ nav button.active { color:var(--sage); font-weight:700; }
     </div>
     <button class="action" onclick="changeRandom()">↻ 別の体験を見る</button>
     <button class="random-schedule" id="randomScheduleButton" type="button" onclick="scheduleRandomActivity()" disabled>
-      この体験を予定にする　＋
+      予定を登録する
     </button>
   </div>
 
@@ -689,8 +698,7 @@ scheduleForm.addEventListener("submit",e=>{
   if(end<=start) { alert("終了時刻は開始時刻より後に設定してね。"); return; }
 
   const schedules=loadData("yohakuSchedules");
-  const isRandom=!!pendingRandomSchedule &&
-    scheduleTitle.value.trim()===pendingRandomSchedule.title;
+  const isRandom=!!pendingRandomSchedule;
 
   const newSchedule={
     id:Date.now().toString(),
