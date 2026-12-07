@@ -155,6 +155,22 @@ nav button.active { color:var(--sage); font-weight:700; }
   background:#fff; color:#A4776B; font-size:13px;
 }
 .hidden { display:none !important; }
+
+/* データ管理・バックアップ表示 */
+.backup-date {
+  font-size:15px; font-weight:650; margin:8px 0 5px;
+  color:var(--charcoal);
+}
+.backup-note {
+  font-size:11px; line-height:1.7; color:#858477; margin-top:12px;
+}
+.restore-label {
+  display:block; width:100%; margin-top:10px; padding:13px;
+  border:1px solid var(--beige); border-radius:12px;
+  background:transparent; color:var(--charcoal);
+  text-align:center; font-size:13px; cursor:pointer;
+}
+#restoreInput { display:none; }
 </style>
 </head>
 <body>
@@ -268,6 +284,21 @@ nav button.active { color:var(--sage); font-weight:700; }
 <section id="mypage" class="page">
   <h1>My Page</h1><div class="subtitle">自分らしい余白を設定しよう。</div>
   <div class="card"><div class="empty">興味や地域などの設定を追加予定です。</div></div>
+
+  <!-- 今回追加：バックアップ・復元 -->
+  <div class="card">
+    <h2>データ管理</h2>
+    <div class="schedule-detail">前回のバックアップ</div>
+    <div id="lastBackupDate" class="backup-date">未作成</div>
+    <div class="backup-note">記録・予定・写真をまとめてバックアップできます。</div>
+    <button class="primary" type="button" onclick="createBackup()">バックアップを保存する</button>
+    <label class="restore-label" for="restoreInput">バックアップから復元する</label>
+    <input id="restoreInput" type="file" accept=".json,application/json">
+    <div class="backup-note">
+      復元すると、現在の記録・予定・写真はバックアップの内容に置き換わります。
+      大切なデータは、復元前にバックアップしてください。
+    </div>
+  </div>
 </section>
 </main>
 <nav>
@@ -294,6 +325,8 @@ let selectedPhoto = null;
 let previewUrl = null;
 let dbPromise = null;
 
+const LAST_BACKUP_KEY = "yohakuLastBackupAt";
+
 function todayString() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -310,6 +343,7 @@ function showPage(id,button) {
   if(id==="mytime") renderSchedules();
   if(id==="record") refreshScheduleChoices();
   if(id==="reflect") renderRecords();
+  if(id==="mypage") renderLastBackupDate();
 }
 function loadData(key) {
   try { return JSON.parse(localStorage.getItem(key)) || []; }
@@ -673,10 +707,201 @@ function closeRecordDetail() {
   recordDetail.classList.add("hidden");
   recordDetail.innerHTML="";
 }
+
+/* ---------------------------------
+   バックアップ・復元機能
+---------------------------------- */
+
+function formatBackupDate(value) {
+  if(!value) return "未作成";
+  const d=new Date(value);
+  if(Number.isNaN(d.getTime())) return "未作成";
+  const y=d.getFullYear();
+  const m=String(d.getMonth()+1).padStart(2,"0");
+  const day=String(d.getDate()).padStart(2,"0");
+  const h=String(d.getHours()).padStart(2,"0");
+  const min=String(d.getMinutes()).padStart(2,"0");
+  return `${y}年${m}月${day}日 ${h}:${min}`;
+}
+
+function renderLastBackupDate() {
+  const element=document.getElementById("lastBackupDate");
+  if(!element) return;
+  const last=localStorage.getItem(LAST_BACKUP_KEY);
+  element.textContent=formatBackupDate(last);
+}
+
+async function getAllPhotosForBackup() {
+  const db=await openPhotoDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction("photos","readonly");
+    const request=tx.objectStore("photos").getAll();
+    request.onsuccess=()=>resolve(request.result||[]);
+    request.onerror=()=>reject(request.error);
+  });
+}
+
+function blobToDataURL(blob) {
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+function dataURLToBlob(dataURL) {
+  const parts=dataURL.split(",");
+  if(parts.length!==2 || !parts[0].startsWith("data:image/")) {
+    throw new Error("写真データの形式が正しくありません。");
+  }
+  const mime=(parts[0].match(/data:(.*?);base64/)||[])[1];
+  if(!mime || !mime.startsWith("image/")) {
+    throw new Error("写真データの形式が正しくありません。");
+  }
+  const binary=atob(parts[1]);
+  const bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+  return new Blob([bytes],{type:mime});
+}
+
+async function clearAllPhotos() {
+  const db=await openPhotoDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction("photos","readwrite");
+    tx.objectStore("photos").clear();
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+    tx.onabort=()=>reject(tx.error||new Error("写真データを初期化できませんでした。"));
+  });
+}
+
+async function createBackup() {
+  try {
+    const records=loadData("yohakuRecords");
+    const schedules=loadData("yohakuSchedules");
+    const storedPhotos=await getAllPhotosForBackup();
+
+    const photos=[];
+    for(const item of storedPhotos) {
+      if(item.blob) {
+        photos.push({
+          id:item.id,
+          data:await blobToDataURL(item.blob)
+        });
+      }
+    }
+
+    const createdAt=new Date().toISOString();
+    const backup={
+      app:"YOHaku",
+      formatVersion:1,
+      createdAt,
+      records,
+      schedules,
+      photos
+    };
+
+    const json=JSON.stringify(backup);
+    const blob=new Blob([json],{type:"application/json"});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+    const date=createdAt.slice(0,10);
+
+    link.href=url;
+    link.download=`YOHaku_backup_${date}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+
+    // バックアップ操作を行った日時を保存
+    localStorage.setItem(LAST_BACKUP_KEY,createdAt);
+    renderLastBackupDate();
+
+    alert("バックアップファイルを作成しました。\n「ファイル」アプリなどで保存先を確認してください。");
+  } catch(error) {
+    console.error(error);
+    alert("バックアップを作成できませんでした。\n保存容量やブラウザの設定を確認してください。");
+  }
+}
+
+async function restoreBackup(event) {
+  const file=event.target.files?.[0];
+  if(!file) return;
+
+  try {
+    if(file.size>100*1024*1024) {
+      throw new Error("ファイルサイズが100MBを超えています。");
+    }
+
+    const backup=JSON.parse(await file.text());
+
+    if(backup.app!=="YOHaku" || backup.formatVersion!==1) {
+      throw new Error("YOHakuの対応バックアップファイルではありません。");
+    }
+    if(!Array.isArray(backup.records) ||
+       !Array.isArray(backup.schedules) ||
+       !Array.isArray(backup.photos)) {
+      throw new Error("バックアップファイルの内容が正しくありません。");
+    }
+
+    // 写真データを先に検証する。検証に失敗した場合は現在のデータを変更しない。
+    const restoredPhotos=backup.photos.map(photo=>{
+      if(!photo || typeof photo.id!=="string" ||
+         typeof photo.data!=="string") {
+        throw new Error("写真データの内容が正しくありません。");
+      }
+      return {
+        id:photo.id,
+        blob:dataURLToBlob(photo.data)
+      };
+    });
+
+    const confirmed=confirm(
+      "バックアップから復元します。\n\n"+
+      "現在の記録・予定・写真は、バックアップの内容に置き換わります。\n"+
+      "この操作は取り消せません。\n\n"+
+      "復元してよろしいですか？"
+    );
+    if(!confirmed) return;
+
+    // 写真を復元
+    await clearAllPhotos();
+    for(const photo of restoredPhotos) {
+      await putPhoto(photo.id,photo.blob);
+    }
+
+    // 記録・予定を復元
+    saveData("yohakuRecords",backup.records);
+    saveData("yohakuSchedules",backup.schedules);
+
+    // バックアップ作成日時を引き継ぐ
+    if(backup.createdAt && !Number.isNaN(new Date(backup.createdAt).getTime())) {
+      localStorage.setItem(LAST_BACKUP_KEY,backup.createdAt);
+    } else {
+      localStorage.removeItem(LAST_BACKUP_KEY);
+    }
+
+    renderLastBackupDate();
+    alert("バックアップを復元しました。");
+    showPage("mypage");
+  } catch(error) {
+    console.error(error);
+    alert("復元できませんでした。\n"+error.message);
+  } finally {
+    event.target.value="";
+  }
+}
+
+restoreInput.addEventListener("change",restoreBackup);
+
 scheduleDate.value=todayString();
 recordDate.value=todayString();
 renderSchedules();
 renderPhotoPreview();
+renderLastBackupDate();
 </script>
 </body>
 </html>
