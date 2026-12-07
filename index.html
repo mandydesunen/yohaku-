@@ -45,6 +45,13 @@ h2 { font-size:17px; margin:0 0 12px; }
   text-decoration:none; cursor:pointer;
 }
 .local-link { margin-top:13px; }
+.random-schedule {
+  display:block; width:100%; margin-top:15px; padding:12px;
+  border:1px solid var(--sage); border-radius:11px;
+  background:#EDF1EA; color:var(--sage);
+  font-size:13px; font-weight:650; cursor:pointer;
+}
+.random-schedule:disabled { opacity:.5; }
 nav {
   position:fixed; z-index:10; bottom:0; left:0; right:0;
   background:#FFFFFFF5; display:flex; justify-content:space-around;
@@ -89,6 +96,10 @@ nav button.active { color:var(--sage); font-weight:700; }
 .schedule-date { font-size:11px; color:var(--sage); }
 .schedule-title { font-size:15px; font-weight:650; margin:7px 0; }
 .schedule-detail { font-size:12px; color:#77766D; line-height:1.7; }
+.schedule-source {
+  display:inline-block; margin-top:7px; padding:4px 8px;
+  border-radius:20px; background:#EDF1EA; color:var(--sage); font-size:10px;
+}
 .schedule-actions { display:flex; gap:8px; margin-top:12px; }
 .schedule-actions button {
   flex:1; border:0; border-radius:9px; padding:10px 5px;
@@ -166,8 +177,6 @@ nav button.active { color:var(--sage); font-weight:700; }
 }
 .edit-actions { display:flex; flex-direction:column; gap:2px; margin-top:12px; }
 .hidden { display:none !important; }
-
-/* データ管理・バックアップ表示 */
 .backup-date {
   font-size:15px; font-weight:650; margin:8px 0 5px;
   color:var(--charcoal);
@@ -182,8 +191,6 @@ nav button.active { color:var(--sage); font-weight:700; }
   text-align:center; font-size:13px; cursor:pointer;
 }
 #restoreInput { display:none; }
-
-/* My Page設定 */
 .setting-description {
   font-size:12px; line-height:1.7; color:#858477; margin:0 0 14px;
 }
@@ -237,13 +244,16 @@ nav button.active { color:var(--sage); font-weight:700; }
 
   <div class="card">
     <div class="card-top"><h2>RANDOM</h2><span class="tag">新しい発見</span></div>
-    <div class="description">いつもと少し違う過ごし方を見つけよう。</div>
+    <div class="description">いつもの好みに、新しい出会いを少し混ぜて。</div>
     <div class="preview" aria-live="polite">
       <small id="randomLevel">今日のランダム提案</small>
       <strong id="randomTitle">今日の体験を考えています</strong>
       <p id="randomDescription">小さな発見を見つけてみよう。</p>
     </div>
     <button class="action" onclick="changeRandom()">↻ 別の体験を見る</button>
+    <button class="random-schedule" id="randomScheduleButton" type="button" onclick="scheduleRandomActivity()" disabled>
+      この体験を予定にする　＋
+    </button>
   </div>
 
   <div class="card">
@@ -263,7 +273,10 @@ nav button.active { color:var(--sage); font-weight:700; }
   <h1>MY TIME</h1>
   <div class="subtitle">自分のための時間を、予定にしてみよう。</div>
   <div class="card">
-    <h2>新しい予定</h2>
+    <h2 id="scheduleFormHeading">新しい予定</h2>
+    <div id="randomScheduleNotice" class="schedule-detail hidden">
+      RANDOMで見つけた体験を予定にしよう。日付や時間は自由に変更できます。
+    </div>
     <form id="scheduleForm">
       <div class="form-group"><label for="scheduleTitle">何をする？</label><input id="scheduleTitle" placeholder="例：公園を散歩する" required></div>
       <div class="form-group"><label for="scheduleDate">日付</label><input id="scheduleDate" type="date" required></div>
@@ -274,6 +287,7 @@ nav button.active { color:var(--sage); font-weight:700; }
       <div class="form-group"><label for="schedulePlace">場所</label><select id="schedulePlace"><option>自宅</option><option>屋外</option><option>その他</option></select></div>
       <div class="form-group"><label for="scheduleMemo">メモ（任意）</label><textarea id="scheduleMemo" placeholder="持ち物や、やってみたいことなど"></textarea></div>
       <button class="primary" type="submit">予定を登録する</button>
+      <button class="secondary hidden" id="cancelRandomSchedule" type="button" onclick="cancelRandomSchedule()">キャンセル</button>
     </form>
   </div>
   <div class="card"><h2>これからの予定</h2><div id="scheduleList"></div></div>
@@ -332,7 +346,6 @@ nav button.active { color:var(--sage); font-weight:700; }
 <section id="mypage" class="page">
   <h1>My Page</h1>
   <div class="subtitle">自分らしい余白を設定しよう。</div>
-
   <div class="card">
     <h2>興味・関心</h2>
     <p class="setting-description">
@@ -382,50 +395,75 @@ nav button.active { color:var(--sage); font-weight:700; }
 </nav>
 
 <script>
+/* RANDOM体験データ */
 const activities = [
-  {category:"自然・散歩",level:"気軽に・15分",title:"いつもと違う道を歩いてみる",desc:"見慣れた街にも、小さな発見が隠れているかも。"},
-  {category:"自然・散歩",level:"気軽に・20分",title:"公園で季節の植物を探す",desc:"足元や木々の色に目を向けてみよう。"},
-  {category:"自然・散歩",level:"気軽に・30分",title:"空を眺めながら散歩する",desc:"雲の形や空の色をゆっくり楽しもう。"},
-  {category:"自然・散歩",level:"お出かけ・60分",title:"近くの緑道を歩いてみる",desc:"自然の音を聞きながら、自分のペースで。"},
-  {category:"読書・学び",level:"気軽に・20分",title:"お気に入りの本を10ページ読む",desc:"スマホを置いて、物語に浸ってみよう。"},
-  {category:"読書・学び",level:"気軽に・15分",title:"気になる言葉をひとつ調べる",desc:"小さな知識が、次の興味につながるかも。"},
-  {category:"読書・学び",level:"お出かけ・60分",title:"図書館で知らない棚をのぞく",desc:"普段選ばないジャンルに出会ってみよう。"},
-  {category:"読書・学び",level:"気軽に・20分",title:"手書きで気づきをまとめる",desc:"覚えておきたいことを、自分の言葉で。"},
-  {category:"料理・ものづくり",level:"気軽に・20分",title:"いつもと違う飲み物を淹れる",desc:"香りや温度を楽しむ時間をつくろう。"},
-  {category:"料理・ものづくり",level:"おうち時間・40分",title:"作ったことのない料理に挑戦",desc:"簡単な一品から、新しい定番を探そう。"},
-  {category:"料理・ものづくり",level:"気軽に・30分",title:"紙とペンで小さな絵を描く",desc:"上手さより、手を動かすことを楽しもう。"},
-  {category:"料理・ものづくり",level:"気軽に・20分",title:"身近な材料で何かを作る",desc:"家にあるものから、ちょっとした工夫を。"},
-  {category:"街歩き・お出かけ",level:"お出かけ・60分",title:"行ったことのない喫茶店へ",desc:"いつもと違う場所でひと休み。"},
-  {category:"街歩き・お出かけ",level:"気軽に・30分",title:"近所のお店をひとつのぞく",desc:"知らなかったお気に入りが見つかるかも。"},
-  {category:"街歩き・お出かけ",level:"お出かけ・60分",title:"降りたことのない駅で散策",desc:"目的を決めず、街の雰囲気を味わおう。"},
-  {category:"街歩き・お出かけ",level:"気軽に・20分",title:"いつもと違う道で帰ってみる",desc:"小さな寄り道を楽しんでみよう。"},
-  {category:"暮らし・リラックス",level:"気軽に・10分",title:"何もしない時間を10分つくる",desc:"予定も画面も置いて、ひと息つこう。"},
-  {category:"暮らし・リラックス",level:"気軽に・15分",title:"お気に入りの音楽を聴く",desc:"目を閉じて、音に集中してみよう。"},
-  {category:"暮らし・リラックス",level:"気軽に・15分",title:"部屋の一角を整える",desc:"小さな場所だけ、気持ちよく整えよう。"},
-  {category:"暮らし・リラックス",level:"気軽に・10分",title:"ゆっくりストレッチをする",desc:"呼吸に合わせて、身体をいたわろう。"},
-  {category:"人との交流・新しい挑戦",level:"気軽に・15分",title:"しばらく会っていない人に連絡する",desc:"短いメッセージからつながりを。"},
-  {category:"人との交流・新しい挑戦",level:"気軽に・30分",title:"誰かとゆっくり話す時間をつくる",desc:"最近のことを、ゆっくり共有してみよう。"},
-  {category:"人との交流・新しい挑戦",level:"挑戦・60分",title:"初めての場所や体験に参加する",desc:"少しだけ、いつもの行動範囲を広げよう。"},
-  {category:"人との交流・新しい挑戦",level:"挑戦・30分",title:"気になっていたことをひとつ試す",desc:"小さな一歩で、新しい楽しみを探そう。"}
+  {category:"自然・散歩",type:"定番",level:"気軽に",duration:"15分",title:"いつもと違う道を歩いてみる",desc:"見慣れた街にも、小さな発見が隠れているかも。"},
+  {category:"自然・散歩",type:"定番",level:"気軽に",duration:"20分",title:"公園で季節の植物を探す",desc:"足元や木々の色に目を向けてみよう。"},
+  {category:"自然・散歩",type:"新しい体験",level:"ちょっと挑戦",duration:"60分",title:"身近な野鳥を探してみる",desc:"鳴き声に耳を澄ませて、いつもの公園を観察場所に。"},
+  {category:"自然・散歩",type:"新しい体験",level:"ちょっと挑戦",duration:"半日",title:"行ったことのない自然公園へ",desc:"少し足を延ばして、知らない景色に会いに行こう。"},
+  {category:"自然・散歩",type:"定番",level:"気軽に",duration:"30分",title:"空を眺めながら散歩する",desc:"雲の形や空の色をゆっくり楽しもう。"},
+  {category:"自然・散歩",type:"新しい体験",level:"気軽に",duration:"30分",title:"身近な草花を写真に撮る",desc:"小さな自然を探しながら、いつもの道を歩いてみよう。"},
+
+  {category:"読書・学び",type:"定番",level:"気軽に",duration:"20分",title:"お気に入りの本を10ページ読む",desc:"スマホを置いて、物語に浸ってみよう。"},
+  {category:"読書・学び",type:"定番",level:"気軽に",duration:"15分",title:"気になる言葉をひとつ調べる",desc:"小さな知識が、次の興味につながるかも。"},
+  {category:"読書・学び",type:"新しい体験",level:"気軽に",duration:"60分",title:"図書館で知らない棚をのぞく",desc:"普段選ばないジャンルに出会ってみよう。"},
+  {category:"読書・学び",type:"新しい体験",level:"ちょっと挑戦",duration:"90分",title:"気になる講座や公開講義に参加する",desc:"知らない分野の入口を、少しだけのぞいてみよう。"},
+  {category:"読書・学び",type:"定番",level:"気軽に",duration:"20分",title:"手書きで気づきをまとめる",desc:"覚えておきたいことを、自分の言葉で。"},
+  {category:"読書・学び",type:"新しい体験",level:"気軽に",duration:"30分",title:"書店で普段読まない雑誌を選ぶ",desc:"偶然目に留まったテーマから、新しい関心を探そう。"},
+
+  {category:"料理・ものづくり",type:"定番",level:"気軽に",duration:"20分",title:"いつもと違う飲み物を淹れる",desc:"香りや温度を楽しむ時間をつくろう。"},
+  {category:"料理・ものづくり",type:"新しい体験",level:"ちょっと挑戦",duration:"90分",title:"初めての料理に挑戦する",desc:"知らない食材や調理法をひとつ取り入れてみよう。"},
+  {category:"料理・ものづくり",type:"定番",level:"気軽に",duration:"30分",title:"紙とペンで小さな絵を描く",desc:"上手さより、手を動かすことを楽しもう。"},
+  {category:"料理・ものづくり",type:"新しい体験",level:"ちょっと挑戦",duration:"半日",title:"陶芸やクラフトの体験教室を探す",desc:"手を動かして、形に残るものをつくってみよう。"},
+  {category:"料理・ものづくり",type:"定番",level:"気軽に",duration:"20分",title:"身近な材料で何かを作る",desc:"家にあるものから、ちょっとした工夫を。"},
+  {category:"料理・ものづくり",type:"新しい体験",level:"ちょっと挑戦",duration:"60分",title:"パンやお菓子を手作りする",desc:"工程を楽しみながら、できたてを味わおう。"},
+
+  {category:"街歩き・お出かけ",type:"定番",level:"気軽に",duration:"30分",title:"近所のお店をひとつのぞく",desc:"知らなかったお気に入りが見つかるかも。"},
+  {category:"街歩き・お出かけ",type:"新しい体験",level:"ちょっと挑戦",duration:"60分",title:"降りたことのない駅で散策",desc:"目的を決めず、街の雰囲気を味わおう。"},
+  {category:"街歩き・お出かけ",type:"定番",level:"気軽に",duration:"60分",title:"行ったことのない喫茶店へ",desc:"いつもと違う場所でひと休み。"},
+  {category:"街歩き・お出かけ",type:"新しい体験",level:"ちょっと挑戦",duration:"半日",title:"小さな美術館や博物館を訪ねる",desc:"気になった展示を、自分のペースで味わおう。"},
+  {category:"街歩き・お出かけ",type:"定番",level:"気軽に",duration:"20分",title:"いつもと違う道で帰ってみる",desc:"小さな寄り道を楽しんでみよう。"},
+  {category:"街歩き・お出かけ",type:"新しい体験",level:"気軽に",duration:"60分",title:"地元の市場や直売所を訪ねる",desc:"地域ならではの食べ物や人の雰囲気に触れてみよう。"},
+
+  {category:"暮らし・リラックス",type:"定番",level:"気軽に",duration:"10分",title:"何もしない時間を10分つくる",desc:"予定も画面も置いて、ひと息つこう。"},
+  {category:"暮らし・リラックス",type:"新しい体験",level:"気軽に",duration:"30分",title:"家の中に小さな読書スペースをつくる",desc:"椅子や照明を少し変えて、自分の居場所を整えよう。"},
+  {category:"暮らし・リラックス",type:"定番",level:"気軽に",duration:"15分",title:"ゆっくりストレッチをする",desc:"呼吸に合わせて、身体をいたわろう。"},
+  {category:"暮らし・リラックス",type:"新しい体験",level:"ちょっと挑戦",duration:"60分",title:"初めてのヨガや呼吸法を試す",desc:"動画や体験会を参考に、身体と呼吸に向き合おう。"},
+  {category:"暮らし・リラックス",type:"定番",level:"気軽に",duration:"15分",title:"お気に入りの音楽を聴く",desc:"目を閉じて、音に集中してみよう。"},
+  {category:"暮らし・リラックス",type:"新しい体験",level:"気軽に",duration:"30分",title:"部屋に飾る小さな花を選ぶ",desc:"季節の花をひとつ選んで、暮らしに彩りを添えよう。"},
+
+  {category:"人との交流・新しい挑戦",type:"定番",level:"気軽に",duration:"15分",title:"しばらく会っていない人に連絡する",desc:"短いメッセージからつながりを。"},
+  {category:"人との交流・新しい挑戦",type:"新しい体験",level:"ちょっと挑戦",duration:"60分",title:"初心者向けのワークショップに参加する",desc:"初めての場所で、同じ関心を持つ人と出会ってみよう。"},
+  {category:"人との交流・新しい挑戦",type:"定番",level:"気軽に",duration:"30分",title:"誰かとゆっくり話す時間をつくる",desc:"最近のことを、ゆっくり共有してみよう。"},
+  {category:"人との交流・新しい挑戦",type:"新しい体験",level:"ちょっと挑戦",duration:"半日",title:"地域のボランティア活動を調べる",desc:"自分にできそうな小さな関わり方を探してみよう。"},
+  {category:"人との交流・新しい挑戦",type:"定番",level:"気軽に",duration:"20分",title:"家族や友人に感謝を伝える",desc:"ちょっとした言葉を、直接届けてみよう。"},
+  {category:"人との交流・新しい挑戦",type:"新しい体験",level:"ちょっと挑戦",duration:"60分",title:"初めてのスポーツや運動を体験する",desc:"初心者向けの体験会などで、新しい楽しみを探そう。"}
 ];
 
-let lastIndex = -1;
-let pendingScheduleId = null;
-let recordMode = "free";
-let selectedPhoto = null;
-let previewUrl = null;
-let dbPromise = null;
+let lastIndex=-1;
+let lastCategory="";
+let lastType="";
+let recentActivityIndexes=[];
+let currentRandomActivity=null;
+let pendingRandomSchedule=null;
 
-let editingRecordId = null;
-let editSelectedPhoto = null;
-let editOriginalPhotoId = null;
-let editPreviewUrl = null;
+let pendingScheduleId=null;
+let pendingScheduleInfo=null;
+let recordMode="free";
+let selectedPhoto=null;
+let previewUrl=null;
+let dbPromise=null;
 
-const LAST_BACKUP_KEY = "yohakuLastBackupAt";
-const SETTINGS_KEY = "yohakuSettings";
+let editingRecordId=null;
+let editSelectedPhoto=null;
+let editOriginalPhotoId=null;
+let editPreviewUrl=null;
+
+const LAST_BACKUP_KEY="yohakuLastBackupAt";
+const SETTINGS_KEY="yohakuSettings";
 
 function todayString() {
-  const d = new Date();
+  const d=new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
 function showPage(id,button) {
@@ -464,37 +502,128 @@ function formatDate(date) {
   return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
 }
 
-/* RANDOM：My Pageの興味・関心に合わせて候補を絞る */
+/* RANDOM：興味との連動と、意外な体験との出会い */
 function getRandomCandidates() {
   const interests=loadSettings().interests;
-  if(!interests.length) return activities.map((a,index)=>({activity:a,index}));
-  const filtered=activities
-    .map((a,index)=>({activity:a,index}))
-    .filter(item=>interests.includes(item.activity.category));
-  return filtered.length ? filtered : activities.map((a,index)=>({activity:a,index}));
+  const all=activities.map((activity,index)=>({
+    activity,index,interestMatch:interests.includes(activity.category)
+  }));
+  if(!interests.length) return all;
+  return all;
 }
 function changeRandom() {
   const candidates=getRandomCandidates();
-  let available=candidates.filter(item=>item.index!==lastIndex);
+  const interests=loadSettings().interests;
+  const preferred=candidates.filter(item=>item.interestMatch);
+  const discovery=candidates.filter(item=>!item.interestMatch);
+
+  let pool=candidates;
+  if(interests.length && preferred.length && discovery.length) {
+    pool=Math.random()<0.25 ? discovery : preferred;
+  } else if(preferred.length) {
+    pool=preferred;
+  }
+
+  let available=pool.filter(item=>!recentActivityIndexes.includes(item.index));
+  if(!available.length) available=pool;
+
+  const differentCategory=available.filter(item=>item.activity.category!==lastCategory);
+  if(differentCategory.length) available=differentCategory;
+
+  const nextType=lastType==="定番" ? "新しい体験" : "定番";
+  const matchingType=available.filter(item=>item.activity.type===nextType);
+  if(matchingType.length) available=matchingType;
+
   if(!available.length) available=candidates;
   const selected=available[Math.floor(Math.random()*available.length)];
+
   lastIndex=selected.index;
+  lastCategory=selected.activity.category;
+  lastType=selected.activity.type;
+  recentActivityIndexes.push(selected.index);
+  if(recentActivityIndexes.length>3) recentActivityIndexes.shift();
+
   renderRandomActivity(selected.activity);
 }
 function renderRandomActivity(activity) {
+  if(!activity) return;
+  currentRandomActivity=activity;
   const settings=loadSettings();
   const label=settings.interests.length
-    ? "選んだ興味から提案"
+    ? "興味からの提案・ときどき新しい出会い"
     : "今日のランダム提案";
-  randomLevel.textContent=`${label} ・ ${activity.level}`;
+  randomLevel.textContent=`${activity.type} ・ ${activity.level} ・ ${activity.duration}`;
   randomTitle.textContent=activity.title;
   randomDescription.textContent=activity.desc;
+  randomScheduleButton.disabled=false;
 }
 function renderRandomPreview() {
   const candidates=getRandomCandidates();
   const current=candidates.find(item=>item.index===lastIndex);
-  if(current) renderRandomActivity(current.activity);
-  else changeRandom();
+  if(current && current.activity===currentRandomActivity) {
+    renderRandomActivity(current.activity);
+  } else {
+    changeRandom();
+  }
+}
+function resetRandomHistory() {
+  lastIndex=-1;
+  lastCategory="";
+  lastType="";
+  recentActivityIndexes=[];
+  currentRandomActivity=null;
+}
+
+/* RANDOMからMY TIMEへ予定登録 */
+function durationToTimes(duration) {
+  const minutes={
+    "15分":15,"20分":20,"30分":30,"60分":60,
+    "90分":90,"半日":300
+  }[duration] || 60;
+  const startMinutes=10*60;
+  const endMinutes=startMinutes+minutes;
+  const format=value=>`${String(Math.floor(value/60)%24).padStart(2,"0")}:${String(value%60).padStart(2,"0")}`;
+  return {start:format(startMinutes),end:format(endMinutes)};
+}
+function scheduleRandomActivity() {
+  if(!currentRandomActivity) return;
+  const activity=currentRandomActivity;
+  const times=durationToTimes(activity.duration);
+
+  pendingRandomSchedule={
+    title:activity.title,
+    category:activity.category,
+    activityType:activity.type,
+    description:activity.desc,
+    duration:activity.duration
+  };
+
+  scheduleForm.reset();
+  scheduleTitle.value=activity.title;
+  scheduleDate.value=todayString();
+  startTime.value=times.start;
+  endTime.value=times.end;
+  schedulePlace.value=
+    activity.category==="自然・散歩" || activity.category==="街歩き・お出かけ"
+      ? "屋外"
+      : activity.category==="暮らし・リラックス" || activity.category==="料理・ものづくり"
+        ? "自宅" : "その他";
+  scheduleMemo.value=
+    `RANDOMで見つけた体験\n${activity.desc}\n\nジャンル：${activity.category}\n体験タイプ：${activity.type}\n所要時間の目安：${activity.duration}`;
+  randomScheduleNotice.classList.remove("hidden");
+  cancelRandomSchedule.classList.remove("hidden");
+  scheduleFormHeading.textContent="RANDOMから予定をつくる";
+  showPage("mytime");
+}
+function cancelRandomSchedule() {
+  pendingRandomSchedule=null;
+  scheduleForm.reset();
+  scheduleDate.value=todayString();
+  startTime.value="10:00";
+  endTime.value="11:00";
+  randomScheduleNotice.classList.add("hidden");
+  cancelRandomSchedule.classList.add("hidden");
+  scheduleFormHeading.textContent="新しい予定";
 }
 
 /* LOCAL：登録地域を使って外部の最新イベント検索へ */
@@ -527,10 +656,7 @@ function renderLocalPreview() {
     <p>最新の開催情報を検索できます。検索結果から開催日や場所を確認してね。</p>
   `;
   action.innerHTML=`
-    <a class="action local-link"
-       href="${searchUrl}"
-       target="_blank"
-       rel="noopener noreferrer">
+    <a class="action local-link" href="${searchUrl}" target="_blank" rel="noopener noreferrer">
       近くのイベントを探す　↗
     </a>
   `;
@@ -549,6 +675,7 @@ function renderSchedules() {
       <div class="schedule-date">${formatDate(s.date)}　${escapeHTML(s.start)}〜${escapeHTML(s.end)}</div>
       <div class="schedule-title">${escapeHTML(s.title)}</div>
       <div class="schedule-detail">場所：${escapeHTML(s.place)}${s.memo?"<br>メモ："+escapeHTML(s.memo):""}</div>
+      ${s.source==="RANDOM"?'<div class="schedule-source">RANDOMから見つけた体験</div>':""}
       <div class="schedule-actions">
         <button onclick="completeSchedule('${escapeHTML(s.id)}')">実施により記録</button>
         <button class="delete" onclick="deleteSchedule('${escapeHTML(s.id)}')">実施せず・削除</button>
@@ -560,11 +687,40 @@ scheduleForm.addEventListener("submit",e=>{
   e.preventDefault();
   const date=scheduleDate.value,start=startTime.value,end=endTime.value;
   if(end<=start) { alert("終了時刻は開始時刻より後に設定してね。"); return; }
+
   const schedules=loadData("yohakuSchedules");
-  schedules.push({id:Date.now().toString(),title:scheduleTitle.value.trim(),date,start,end,place:schedulePlace.value,memo:scheduleMemo.value.trim()});
+  const isRandom=!!pendingRandomSchedule &&
+    scheduleTitle.value.trim()===pendingRandomSchedule.title;
+
+  const newSchedule={
+    id:Date.now().toString(),
+    title:scheduleTitle.value.trim(),
+    date,start,end,
+    place:schedulePlace.value,
+    memo:scheduleMemo.value.trim()
+  };
+
+  if(isRandom) {
+    newSchedule.source="RANDOM";
+    newSchedule.category=pendingRandomSchedule.category;
+    newSchedule.activityType=pendingRandomSchedule.activityType;
+    newSchedule.description=pendingRandomSchedule.description;
+    newSchedule.suggestedDuration=pendingRandomSchedule.duration;
+  }
+
+  schedules.push(newSchedule);
   saveData("yohakuSchedules",schedules);
-  scheduleForm.reset(); scheduleDate.value=todayString(); startTime.value="10:00"; endTime.value="11:00";
-  renderSchedules(); alert("予定を登録したよ！");
+
+  pendingRandomSchedule=null;
+  scheduleForm.reset();
+  scheduleDate.value=todayString();
+  startTime.value="10:00";
+  endTime.value="11:00";
+  randomScheduleNotice.classList.add("hidden");
+  cancelRandomSchedule.classList.add("hidden");
+  scheduleFormHeading.textContent="新しい予定";
+  renderSchedules();
+  alert("予定を登録したよ！");
 });
 function deleteSchedule(id) {
   if(!confirm("この予定を削除する？")) return;
@@ -587,7 +743,10 @@ function setRecordMode(mode) {
   scheduleChoice.classList.toggle("selected",mode==="schedule");
   scheduleSelectGroup.classList.toggle("hidden",mode!=="schedule");
   if(mode==="schedule") refreshScheduleChoices();
-  else { pendingScheduleId=null; }
+  else {
+    pendingScheduleId=null;
+    pendingScheduleInfo=null;
+  }
 }
 function refreshScheduleChoices() {
   const schedules=loadData("yohakuSchedules");
@@ -602,11 +761,19 @@ function fillSchedule(s) {
   recordDate.value=s.date||todayString();
   recordMemo.value=s.memo||"";
   pendingScheduleId=s.id;
+  pendingScheduleInfo={
+    source:s.source || "MY TIME",
+    category:s.category || "",
+    activityType:s.activityType || ""
+  };
 }
 recordScheduleSelect.addEventListener("change",()=>{
   const s=loadData("yohakuSchedules").find(x=>x.id===recordScheduleSelect.value);
   if(s) fillSchedule(s);
-  else pendingScheduleId=null;
+  else {
+    pendingScheduleId=null;
+    pendingScheduleInfo=null;
+  }
 });
 
 function openPhotoDB() {
@@ -717,16 +884,22 @@ recordForm.addEventListener("submit",async e=>{
       photoIds.push(selectedPhoto.id);
     }
     const records=loadData("yohakuRecords");
+    const sourceInfo=pendingScheduleInfo || {source:"自由記録",category:"",activityType:""};
     records.push({
       id:recordId,title:recordTitle.value.trim(),date:recordDate.value,
       duration:recordDuration.value,mood:recordMood.value,
-      memo:recordMemo.value.trim(),photoIds
+      memo:recordMemo.value.trim(),photoIds,
+      source:sourceInfo.source,
+      sourceCategory:sourceInfo.category,
+      sourceType:sourceInfo.activityType
     });
     saveData("yohakuRecords",records);
     if(pendingScheduleId) {
       saveData("yohakuSchedules",loadData("yohakuSchedules").filter(s=>s.id!==pendingScheduleId));
     }
-    pendingScheduleId=null; selectedPhoto=null;
+    pendingScheduleId=null;
+    pendingScheduleInfo=null;
+    selectedPhoto=null;
     recordForm.reset(); recordDate.value=todayString();
     setRecordMode("free"); renderPhotoPreview();
     alert("体験を記録したよ！");
@@ -826,6 +999,8 @@ async function openRecordDetail(id) {
     <button class="back" onclick="closeRecordDetail()">‹ 記録一覧に戻る</button>
     <div class="schedule-date">${escapeHTML(formatDate(r.date))}</div>
     <h2 style="margin-top:8px">${escapeHTML(r.title)}</h2>
+    ${r.source?`<div class="schedule-source">きっかけ：${escapeHTML(r.source)}${r.sourceType?" ・ "+escapeHTML(r.sourceType):""}</div>`:""}
+    ${r.sourceCategory?`<div class="detail-text" style="margin-top:6px;color:#858477">${escapeHTML(r.sourceCategory)}</div>`:""}
     <div id="detailPhoto"></div>
     ${r.duration?`<div class="detail-label">所要時間</div><div class="detail-text">${escapeHTML(r.duration)}</div>`:""}
     ${r.mood?`<div class="detail-label">気分</div><div class="detail-text">${escapeHTML(r.mood)}</div>`:""}
@@ -1115,7 +1290,8 @@ function saveSettings() {
   try {
     localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
     settingsStatus.textContent="設定を保存しました。";
-    renderRandomPreview();
+    resetRandomHistory();
+    changeRandom();
     renderLocalPreview();
   } catch(e) {
     settingsStatus.textContent="保存できませんでした。";
@@ -1304,7 +1480,8 @@ async function restoreBackup(event) {
 
     renderLastBackupDate();
     renderSettings();
-    renderRandomPreview();
+    resetRandomHistory();
+    changeRandom();
     renderLocalPreview();
     alert("バックアップを復元しました。");
     showPage("mypage");
@@ -1324,7 +1501,7 @@ renderSchedules();
 renderPhotoPreview();
 renderLastBackupDate();
 renderSettings();
-renderRandomPreview();
+changeRandom();
 renderLocalPreview();
 </script>
 </body>
