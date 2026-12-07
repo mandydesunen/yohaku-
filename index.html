@@ -117,7 +117,7 @@ nav button.active { color:var(--sage); font-weight:700; }
   border-radius:11px; color:var(--sage); font-size:14px;
   line-height:1.5; background:#FCFBF8; cursor:pointer;
 }
-#photoInput[hidden] { display:none !important; }
+#photoInput[hidden],#editPhotoInput[hidden] { display:none !important; }
 .photo-add.hidden { display:none !important; }
 .record-row {
   display:flex; align-items:center; gap:12px; padding:12px 0;
@@ -150,10 +150,16 @@ nav button.active { color:var(--sage); font-weight:700; }
 .detail-text { font-size:13px; line-height:1.8; white-space:pre-wrap; overflow-wrap:anywhere; }
 .detail-label { color:var(--sage); font-size:11px; margin:14px 0 4px; }
 .delete-record {
-  width:100%; margin-top:25px; padding:13px;
+  width:100%; margin-top:10px; padding:13px;
   border:1px solid #D9BEB5; border-radius:11px;
   background:#fff; color:#A4776B; font-size:13px;
 }
+.edit-record {
+  width:100%; margin-top:25px; padding:13px;
+  border:1px solid var(--sage); border-radius:11px;
+  background:#EDF1EA; color:var(--sage); font-size:13px; font-weight:650;
+}
+.edit-actions { display:flex; flex-direction:column; gap:2px; margin-top:12px; }
 .hidden { display:none !important; }
 
 /* データ管理・バックアップ表示 */
@@ -284,8 +290,6 @@ nav button.active { color:var(--sage); font-weight:700; }
 <section id="mypage" class="page">
   <h1>My Page</h1><div class="subtitle">自分らしい余白を設定しよう。</div>
   <div class="card"><div class="empty">興味や地域などの設定を追加予定です。</div></div>
-
-  <!-- 今回追加：バックアップ・復元 -->
   <div class="card">
     <h2>データ管理</h2>
     <div class="schedule-detail">前回のバックアップ</div>
@@ -324,6 +328,12 @@ let recordMode = "free";
 let selectedPhoto = null;
 let previewUrl = null;
 let dbPromise = null;
+
+/* Reflect編集用の状態 */
+let editingRecordId = null;
+let editSelectedPhoto = null;
+let editOriginalPhotoId = null;
+let editPreviewUrl = null;
 
 const LAST_BACKUP_KEY = "yohakuLastBackupAt";
 
@@ -643,7 +653,10 @@ async function renderRecords() {
     }
   }
 }
+
+/* Reflectの記録詳細 */
 async function openRecordDetail(id) {
+  cancelRecordEdit();
   const r=loadRecordsWithIds().find(x=>String(x.id)===String(id));
   if(!r) {
     alert("この記録を見つけられませんでした。Reflectを再読み込みしてね。");
@@ -658,7 +671,8 @@ async function openRecordDetail(id) {
     ${r.duration?`<div class="detail-label">所要時間</div><div class="detail-text">${escapeHTML(r.duration)}</div>`:""}
     ${r.mood?`<div class="detail-label">気分</div><div class="detail-text">${escapeHTML(r.mood)}</div>`:""}
     ${r.memo?`<div class="detail-label">感想・気づき</div><div class="detail-text">${escapeHTML(r.memo)}</div>`:""}
-    <button class="delete-record" onclick="deleteRecord('${escapeHTML(r.id)}')">この記録を削除</button>
+    <button class="edit-record" onclick="startRecordEdit('${escapeHTML(r.id)}')">この記事を編集</button>
+    <button class="delete-record" onclick="deleteRecord('${escapeHTML(r.id)}')">この記事を削除</button>
   `;
   if(r.photoIds?.length) {
     try {
@@ -673,6 +687,201 @@ async function openRecordDetail(id) {
     } catch(e) {}
   }
   recordDetail.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* Reflect内で編集フォームを表示 */
+async function startRecordEdit(id) {
+  const r=loadRecordsWithIds().find(x=>String(x.id)===String(id));
+  if(!r) {
+    alert("編集する記録が見つかりませんでした。");
+    return;
+  }
+
+  editingRecordId=String(r.id);
+  editOriginalPhotoId=r.photoIds?.[0] || null;
+  editSelectedPhoto=null;
+
+  if(editPreviewUrl) URL.revokeObjectURL(editPreviewUrl);
+  editPreviewUrl=null;
+
+  recordDetail.innerHTML=`
+    <button class="back" onclick="openRecordDetail('${escapeHTML(r.id)}')">‹ 詳細に戻る</button>
+    <h2 style="margin-top:15px">この記事を編集</h2>
+    <form id="reflectEditForm">
+      <div class="form-group">
+        <label for="editRecordTitle">体験の内容</label>
+        <input id="editRecordTitle" value="${escapeHTML(r.title)}" required>
+      </div>
+      <div class="form-group">
+        <label for="editRecordDate">日付</label>
+        <input id="editRecordDate" type="date" value="${escapeHTML(r.date||"")}" required>
+      </div>
+      <div class="form-group">
+        <label for="editRecordDuration">所要時間</label>
+        <select id="editRecordDuration">
+          <option value="">選択しない</option>
+          ${["15分未満","15〜30分","30〜60分","1〜2時間","半日以上"].map(v=>`<option ${r.duration===v?"selected":""}>${v}</option>`).join("")}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="editRecordMood">どんな気分だった？</label>
+        <select id="editRecordMood">
+          <option value="">選択しない</option>
+          ${["とても心地よい","心地よい","どちらでもない","心地悪い","とても心地悪い"].map(v=>`<option ${r.mood===v?"selected":""}>${v}</option>`).join("")}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="editRecordMemo">感想・気づき</label>
+        <textarea id="editRecordMemo">${escapeHTML(r.memo||"")}</textarea>
+      </div>
+      <div class="form-group">
+        <label>写真（任意・1枚）</label>
+        <div class="schedule-detail">写真を変更したり、削除したりできます。</div>
+        <div id="editPhotoPreview" class="photo-preview"></div>
+        <label class="photo-add" for="editPhotoInput" id="editPhotoAddLabel">＋ 写真を追加する</label>
+        <input id="editPhotoInput" type="file" accept="image/*" hidden>
+      </div>
+      <div class="edit-actions">
+        <button class="primary" type="submit">変更を保存する</button>
+        <button class="secondary" type="button" onclick="openRecordDetail('${escapeHTML(r.id)}')">キャンセル</button>
+      </div>
+    </form>
+  `;
+
+  if(editOriginalPhotoId) {
+    try {
+      const blob=await getPhoto(editOriginalPhotoId);
+      if(blob && editingRecordId===String(r.id)) {
+        editSelectedPhoto={id:editOriginalPhotoId,blob};
+      }
+    } catch(e) {}
+  }
+
+  renderEditPhotoPreview();
+
+  document.getElementById("editPhotoInput").addEventListener("change",async event=>{
+    const file=event.target.files?.[0];
+    event.target.value="";
+    if(!file || !file.type.startsWith("image/")) {
+      if(file) alert("写真などの画像ファイルを選んでね。");
+      return;
+    }
+    try {
+      const blob=await compressImage(file);
+      editSelectedPhoto={
+        id:"photo_"+Date.now()+"_"+Math.random().toString(36).slice(2),
+        blob
+      };
+      renderEditPhotoPreview();
+    } catch(e) {
+      alert(e.message);
+    }
+  });
+
+  document.getElementById("reflectEditForm").addEventListener("submit",saveRecordEdit);
+  recordDetail.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* 編集画面の写真プレビュー */
+function renderEditPhotoPreview() {
+  const preview=document.getElementById("editPhotoPreview");
+  const addLabel=document.getElementById("editPhotoAddLabel");
+  if(!preview || !addLabel) return;
+
+  if(editPreviewUrl) URL.revokeObjectURL(editPreviewUrl);
+  editPreviewUrl=null;
+  preview.innerHTML="";
+
+  if(editSelectedPhoto) {
+    editPreviewUrl=URL.createObjectURL(editSelectedPhoto.blob);
+    const box=document.createElement("div");
+    box.className="photo-box";
+
+    const img=document.createElement("img");
+    img.src=editPreviewUrl;
+    img.alt="編集する写真";
+
+    const remove=document.createElement("button");
+    remove.type="button";
+    remove.textContent="×";
+    remove.setAttribute("aria-label","写真を削除");
+    remove.onclick=()=>{
+      editSelectedPhoto=null;
+      renderEditPhotoPreview();
+    };
+
+    box.append(img,remove);
+    preview.appendChild(box);
+    addLabel.classList.add("hidden");
+  } else {
+    addLabel.classList.remove("hidden");
+  }
+}
+
+/* 編集内容を保存 */
+async function saveRecordEdit(event) {
+  event.preventDefault();
+
+  const form=document.getElementById("reflectEditForm");
+  const button=form.querySelector('button[type="submit"]');
+  button.disabled=true;
+  button.textContent="保存中…";
+
+  try {
+    const records=loadRecordsWithIds();
+    const index=records.findIndex(r=>String(r.id)===editingRecordId);
+    if(index<0) throw new Error("編集する記録が見つかりません。");
+
+    const oldRecord=records[index];
+    const oldPhotoId=oldRecord.photoIds?.[0] || null;
+    let newPhotoIds=[];
+
+    if(editSelectedPhoto) {
+      await putPhoto(editSelectedPhoto.id,editSelectedPhoto.blob);
+      newPhotoIds=[editSelectedPhoto.id];
+    }
+
+    records[index]={
+      ...oldRecord,
+      id:oldRecord.id,
+      title:document.getElementById("editRecordTitle").value.trim(),
+      date:document.getElementById("editRecordDate").value,
+      duration:document.getElementById("editRecordDuration").value,
+      mood:document.getElementById("editRecordMood").value,
+      memo:document.getElementById("editRecordMemo").value.trim(),
+      photoIds:newPhotoIds
+    };
+
+    saveData("yohakuRecords",records);
+
+    if(oldPhotoId && oldPhotoId!==newPhotoIds[0]) {
+      try { await deletePhoto(oldPhotoId); }
+      catch(e) { console.warn("古い写真の削除に失敗しました",e); }
+    }
+
+    const savedId=oldRecord.id;
+    clearRecordEditState();
+    await renderRecords();
+    await openRecordDetail(savedId);
+    alert("記録を更新しました！");
+  } catch(error) {
+    console.error(error);
+    alert("変更を保存できませんでした。\nもう一度試してね。");
+    button.disabled=false;
+    button.textContent="変更を保存する";
+  }
+}
+
+/* 編集状態を終了 */
+function clearRecordEditState() {
+  if(editPreviewUrl) URL.revokeObjectURL(editPreviewUrl);
+  editPreviewUrl=null;
+  editingRecordId=null;
+  editSelectedPhoto=null;
+  editOriginalPhotoId=null;
+}
+function cancelRecordEdit() {
+  clearRecordEditState();
 }
 
 /* Reflectの記録と、紐づく写真を削除 */
@@ -704,6 +913,7 @@ async function deleteRecord(id) {
   }
 }
 function closeRecordDetail() {
+  cancelRecordEdit();
   recordDetail.classList.add("hidden");
   recordDetail.innerHTML="";
 }
@@ -816,7 +1026,6 @@ async function createBackup() {
 
     setTimeout(()=>URL.revokeObjectURL(url),10000);
 
-    // バックアップ操作を行った日時を保存
     localStorage.setItem(LAST_BACKUP_KEY,createdAt);
     renderLastBackupDate();
 
@@ -847,7 +1056,6 @@ async function restoreBackup(event) {
       throw new Error("バックアップファイルの内容が正しくありません。");
     }
 
-    // 写真データを先に検証する。検証に失敗した場合は現在のデータを変更しない。
     const restoredPhotos=backup.photos.map(photo=>{
       if(!photo || typeof photo.id!=="string" ||
          typeof photo.data!=="string") {
@@ -867,17 +1075,14 @@ async function restoreBackup(event) {
     );
     if(!confirmed) return;
 
-    // 写真を復元
     await clearAllPhotos();
     for(const photo of restoredPhotos) {
       await putPhoto(photo.id,photo.blob);
     }
 
-    // 記録・予定を復元
     saveData("yohakuRecords",backup.records);
     saveData("yohakuSchedules",backup.schedules);
 
-    // バックアップ作成日時を引き継ぐ
     if(backup.createdAt && !Number.isNaN(new Date(backup.createdAt).getTime())) {
       localStorage.setItem(LAST_BACKUP_KEY,backup.createdAt);
     } else {
