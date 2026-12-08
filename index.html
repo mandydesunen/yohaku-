@@ -558,9 +558,6 @@ function renderRandomActivity(activity) {
   if(!activity) return;
   currentRandomActivity=activity;
   const settings=loadSettings();
-  const label=settings.interests.length
-    ? "興味からの提案・ときどき新しい出会い"
-    : "今日のランダム提案";
   randomLevel.textContent=`${activity.type} ・ ${activity.level} ・ ${activity.duration}`;
   randomTitle.textContent=activity.title;
   randomDescription.textContent=activity.desc;
@@ -671,12 +668,15 @@ function renderLocalPreview() {
   `;
 }
 
+/* DiscoverのMY TIMEカードは、常に「自分の時間をつくる」入口として表示する */
 function renderPreview(schedules) {
-  const upcoming=schedules.filter(s=>s.date>=todayString()).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
-  myTimePreview.innerHTML=upcoming.length
-    ? `<small>次の予定　${formatDate(upcoming[0].date)}</small><strong>${escapeHTML(upcoming[0].title)}</strong><p>${escapeHTML(upcoming[0].start)}〜${escapeHTML(upcoming[0].end)} ・ ${escapeHTML(upcoming[0].place)}</p>`
-    : `<small>これからの予定</small><strong>自分の時間をつくってみよう</strong><p>散歩、読書、何もしない時間も。</p>`;
+  myTimePreview.innerHTML=`
+    <small>これからの予定</small>
+    <strong>自分の時間をつくってみよう</strong>
+    <p>散歩、読書、何もしない時間も。</p>
+  `;
 }
+
 function renderSchedules() {
   const schedules=loadData("yohakuSchedules").sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
   scheduleList.innerHTML=schedules.length ? schedules.map(s=>`
