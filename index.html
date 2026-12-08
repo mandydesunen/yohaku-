@@ -1511,6 +1511,138 @@ renderLastBackupDate();
 renderSettings();
 changeRandom();
 renderLocalPreview();
+
+
+/* YOHaku Reflect enhancement: insert before closing script tag */
+(function installReflectUpgrade(){
+  const style=document.createElement('style');
+  style.textContent=`
+    .reflect-overview{margin-bottom:15px}
+    .reflect-overview h2{font-size:16px;margin:0 0 6px}
+    .reflect-caption{font-size:12px;color:#858477;line-height:1.7;margin:0 0 15px}
+    .reflect-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+    .reflect-stat{background:var(--ivory);border-radius:12px;padding:14px 12px}
+    .reflect-stat strong{display:block;font-size:24px;color:var(--sage);line-height:1.3}
+    .reflect-stat span{font-size:11px;color:#858477}
+    .reflect-section-title{font-size:13px;font-weight:650;margin:18px 0 9px}
+    .reflect-bar-row{display:grid;grid-template-columns:minmax(0,100px) minmax(0,1fr) 24px;gap:9px;align-items:center;margin:10px 0;font-size:11px}
+    .reflect-bar-label{overflow-wrap:anywhere;line-height:1.4}
+    .reflect-bar-track{height:9px;border-radius:10px;background:#F0EDE7;overflow:hidden}
+    .reflect-bar-fill{height:100%;background:var(--sage);border-radius:10px}
+    .reflect-bar-number{text-align:right;color:#858477}
+    .reflect-muted{font-size:12px;color:#858477;line-height:1.7}
+    .reflect-month-select{width:100%;font-size:14px;padding:11px 12px;border:1px solid #e5dfd4;border-radius:10px;background:#FCFBF8;color:var(--charcoal)}
+    .reflect-note{background:var(--ivory);border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.7;margin-top:14px}
+    .reflect-note strong{display:block;font-size:11px;color:var(--sage);margin-bottom:4px}
+    .reflect-record-heading{font-size:16px;margin:0 0 8px}
+  `;
+  document.head.appendChild(style);
+  const reflect=document.getElementById('reflect');
+  const listCard=document.getElementById('recordList')?.parentElement;
+  if(!reflect||!listCard) return;
+  const summary=document.createElement('div');
+  summary.className='card reflect-overview';
+  summary.id='reflectOverview';
+  listCard.before(summary);
+  const listHeading=document.createElement('h2');
+  listHeading.className='reflect-record-heading';
+  listHeading.textContent='体験の記録';
+  listCard.prepend(listHeading);
+  const moodOrder=['とても心地よい','心地よい','どちらでもない','心地悪い','とても心地悪い'];
+  const escape=escapeHTML;
+  let selectedMonth='';
+  let renderSequence=0;
+  function barRows(items){
+    if(!items.length) return '<div class="reflect-muted">まだ集計できる記録はありません。</div>';
+    const max=Math.max(...items.map(x=>x[1]),1);
+    return items.map(([name,count])=>`<div class="reflect-bar-row"><span class="reflect-bar-label">${escape(name)}</span><div class="reflect-bar-track"><div class="reflect-bar-fill" style="width:${Math.max(5,count/max*100)}%"></div></div><span class="reflect-bar-number">${count}</span></div>`).join('');
+  }
+  function drawOverview(records){
+    const months=[...new Set(records.map(r=>monthKey(r.date)))].sort((a,b)=>b.localeCompare(a));
+    if(!months.includes(selectedMonth)) selectedMonth=months[0]||'';
+    if(!records.length){
+      summary.innerHTML='<h2>今月の振り返り</h2><p class="reflect-caption">体験を記録すると、ここに日々の発見が集まります。</p><div class="reflect-stats"><div class="reflect-stat"><strong>0</strong><span>記録した体験</span></div><div class="reflect-stat"><strong>0</strong><span>写真のある記録</span></div></div>';
+      return;
+    }
+    const chosen=records.filter(r=>monthKey(r.date)===selectedMonth);
+    const photoCount=chosen.filter(r=>Array.isArray(r.photoIds)&&r.photoIds.length>0).length;
+    const moodCounts=new Map();
+    const categoryCounts=new Map();
+    for(const r of chosen){
+      if(r.mood) moodCounts.set(r.mood,(moodCounts.get(r.mood)||0)+1);
+      if(r.sourceCategory) categoryCounts.set(r.sourceCategory,(categoryCounts.get(r.sourceCategory)||0)+1);
+    }
+    const moods=[...moodCounts].sort((a,b)=>{
+      const ai=moodOrder.indexOf(a[0]),bi=moodOrder.indexOf(b[0]);
+      return (ai<0?999:ai)-(bi<0?999:bi);
+    });
+    const categories=[...categoryCounts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ja'));
+    const note=chosen.filter(r=>r.memo&&r.memo.trim()).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
+    summary.innerHTML=`
+      <h2>月の振り返り</h2>
+      <p class="reflect-caption">記録した体験から、日常の小さな変化を見つけよう。</p>
+      <label class="setting-label" for="reflectMonthPicker" style="margin:0 0 7px">振り返る月</label>
+      <select class="reflect-month-select" id="reflectMonthPicker">${months.map(m=>`<option value="${escape(m)}" ${m===selectedMonth?'selected':''}>${escape(monthLabel(m))}</option>`).join('')}</select>
+      <div class="reflect-stats"><div class="reflect-stat"><strong>${chosen.length}</strong><span>記録した体験</span></div><div class="reflect-stat"><strong>${photoCount}</strong><span>写真のある記録</span></div></div>
+      <div class="reflect-section-title">気分の傾向</div>
+      ${barRows(moods)}
+      ${moods.length?'':'<p class="reflect-muted">気分を記録すると、ここに傾向が表示されます。</p>'}
+      <div class="reflect-section-title">体験したジャンル</div>
+      ${barRows(categories)}
+      ${categories.length?'':'<p class="reflect-muted">RANDOMから登録した体験など、ジャンル情報のある記録を集計します。</p>'}
+      ${note?`<div class="reflect-note"><strong>最近の気づき</strong>${escape(note.memo).replace(/\n/g,'<br>')}</div>`:''}
+    `;
+    document.getElementById('reflectMonthPicker').addEventListener('change',event=>{
+      selectedMonth=event.target.value;
+      drawOverview(records);
+      const target=[...document.querySelectorAll('.month-group')].find(el=>el.dataset.month===selectedMonth);
+      if(target){
+        document.querySelectorAll('.month-group').forEach(el=>el.open=el===target);
+      }
+    });
+  }
+  renderRecords=async function(){
+    const seq=++renderSequence;
+    const all=loadRecordsWithIds().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    recordDetail.classList.add('hidden');
+    recordDetail.innerHTML='';
+    drawOverview(all);
+    if(!all.length){
+      recordList.className='empty';
+      recordList.innerHTML='まだ記録はありません。<br>体験を残してみよう。';
+      return;
+    }
+    const groups={};
+    all.forEach(r=>{const key=monthKey(r.date);(groups[key]??=[]).push(r)});
+    const keys=Object.keys(groups).sort((a,b)=>b.localeCompare(a));
+    recordList.className='';
+    recordList.innerHTML=keys.map(key=>`
+      <details class="month-group" data-month="${escape(key)}" ${key===selectedMonth?'open':''}>
+        <summary class="month-summary">${escape(monthLabel(key))}<span class="month-count">${groups[key].length}件</span></summary>
+        <div class="month-records">${groups[key].map(r=>`
+          <div class="record-row" onclick="openRecordDetail('${escape(r.id)}')">
+            <div class="record-placeholder" id="thumb_${escape(r.id)}">${r.photoIds?.length?'▧':'○'}</div>
+            <div class="record-info"><strong>${escape(r.title)}</strong><small>${escape(formatDate(r.date))}${r.mood?' ・ '+escape(r.mood):''}</small></div>
+            <div class="record-arrow">›</div>
+          </div>`).join('')}</div>
+      </details>`).join('');
+    for(const r of all){
+      if(seq!==renderSequence) return;
+      const url=await firstPhotoUrl(r);
+      if(seq!==renderSequence){if(url)URL.revokeObjectURL(url);return;}
+      const holder=document.getElementById('thumb_'+r.id);
+      if(url&&holder){
+        const img=document.createElement('img');
+        img.className='record-thumb';img.src=url;img.alt='記録写真';
+        img.onload=()=>URL.revokeObjectURL(url);
+        img.onerror=()=>URL.revokeObjectURL(url);
+        holder.replaceWith(img);
+      }else if(url)URL.revokeObjectURL(url);
+    }
+  };
+})();
+
+
 </script>
 </body>
 </html>
