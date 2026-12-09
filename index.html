@@ -1,22 +1,17 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F5F1E8">
 <title>YOHaku</title>
 <style>
-:root {
-  --ivory:#F5F1E8; --sage:#78917B; --sand:#B98F69;
-  --beige:#D9CBB7; --charcoal:#45483F;
-}
+:root { --ivory:#F5F1E8; --sage:#78917B; --sand:#B98F69; --beige:#D9CBB7; --charcoal:#45483F; }
 * { box-sizing:border-box; }
-html { overflow-x:hidden; }
-body {
-  margin:0; width:100%; overflow-x:hidden;
-  background:var(--ivory); color:var(--charcoal);
-  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
-}
+html,body { width:100%; overflow-x:hidden; }
+body { margin:0; background:var(--ivory); color:var(--charcoal); font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif; }
+button,input,select,textarea { font-family:inherit; }
+button { cursor:pointer; }
 header { padding:25px 22px 14px; }
 .logo { font-size:27px; font-weight:650; letter-spacing:2px; }
 .tagline { color:var(--sage); font-size:12px; margin-top:5px; }
@@ -24,148 +19,58 @@ main { width:100%; max-width:650px; margin:auto; padding:8px 18px 110px; }
 h1 { font-size:23px; font-weight:500; margin:12px 0 7px; }
 h2 { font-size:17px; margin:0 0 12px; }
 .subtitle { font-size:13px; color:#858477; margin-bottom:22px; }
-.card {
-  width:100%; min-width:0; background:white; border-radius:18px;
-  padding:18px; margin-bottom:15px; box-shadow:0 3px 12px #45483F08;
-}
-.card-top { display:flex; align-items:center; justify-content:space-between; }
+.card { width:100%; min-width:0; background:white; border-radius:18px; padding:18px; margin-bottom:15px; box-shadow:0 3px 12px #45483F08; }
+.card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .card-top h2 { margin:0; letter-spacing:1px; }
-.tag { color:var(--sage); background:#EDF1EA; padding:5px 10px; border-radius:20px; font-size:10px; }
-.description { font-size:12px; color:#858477; margin:10px 0 15px; }
-.preview {
-  background:var(--ivory); padding:14px; border-radius:13px;
-  min-height:91px;
-}
+.tag { color:var(--sage); background:#EDF1EA; padding:5px 10px; border-radius:20px; font-size:10px; white-space:nowrap; }
+.description { font-size:12px; color:#858477; margin:10px 0 15px; line-height:1.7; }
+.preview { background:var(--ivory); padding:14px; border-radius:13px; min-height:91px; }
 .preview small { color:#858477; font-size:11px; }
 .preview strong { display:block; font-size:14px; margin:6px 0; }
 .preview p { font-size:12px; color:#77766D; margin:5px 0 0; line-height:1.6; }
-.action,.back {
-  display:inline-block; border:0; background:none; color:var(--sage);
-  font-size:13px; font-weight:650; padding:13px 0 0;
-  text-decoration:none; cursor:pointer;
-}
-.local-link { margin-top:13px; }
-.random-schedule {
-  display:block;
-  width:auto;
-  margin-top:0;
-  padding:13px 0 0;
-  border:0;
-  border-radius:0;
-  background:none;
-  color:var(--sage);
-  font-size:13px;
-  font-weight:650;
-  text-align:left;
-  cursor:pointer;
-}
+.action,.back,.random-schedule { display:inline-block; border:0; background:none; color:var(--sage); font-size:13px; font-weight:650; padding:13px 0 0; text-decoration:none; text-align:left; }
+.random-schedule { display:block; }
 .random-schedule:disabled { opacity:.5; }
-.random-schedule:active { opacity:.65; }
-nav {
-  position:fixed; z-index:10; bottom:0; left:0; right:0;
-  background:#FFFFFFF5; display:flex; justify-content:space-around;
-  padding:10px 4px max(10px,env(safe-area-inset-bottom));
-  border-top:1px solid #eee9df;
-}
-nav button {
-  border:0; background:none; color:#99988e;
-  font-size:11px; padding:5px; line-height:1.8;
-}
+nav { position:fixed; z-index:10; bottom:0; left:0; right:0; background:#FFFFFFF5; display:flex; justify-content:space-around; padding:10px 4px max(10px,env(safe-area-inset-bottom)); border-top:1px solid #eee9df; }
+nav button { border:0; background:none; color:#99988e; font-size:11px; padding:5px; line-height:1.8; }
 nav button.active { color:var(--sage); font-weight:700; }
-.page { display:none; }
-.page.active { display:block; }
+.page { display:none; } .page.active { display:block; }
 .empty { padding:24px 10px; text-align:center; color:#858477; font-size:13px; line-height:1.8; }
 .form-group { width:100%; min-width:0; margin:17px 0; }
 .form-group label { display:block; font-size:13px; font-weight:600; margin-bottom:7px; }
-.form-group input,.form-group select,.form-group textarea {
-  display:block; width:100%; max-width:100%; min-width:0;
-  padding:13px; border:1px solid #e5dfd4; border-radius:11px;
-  background:#FCFBF8; color:var(--charcoal); font-size:16px;
-  font-family:inherit;
-}
-.form-group input[type="date"],.form-group input[type="time"] {
-  display:block; width:100%; min-width:0; max-width:100%;
-  min-inline-size:0; -webkit-appearance:none; appearance:none;
-  text-align:left;
-}
+.form-group input,.form-group select,.form-group textarea,.setting-input { display:block; width:100%; max-width:100%; min-width:0; padding:13px; border:1px solid #e5dfd4; border-radius:11px; background:#FCFBF8; color:var(--charcoal); font-size:16px; }
+.form-group input[type="date"],.form-group input[type="time"] { -webkit-appearance:none; appearance:none; text-align:left; min-inline-size:0; }
 .form-group textarea { min-height:85px; resize:vertical; }
 .time-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; width:100%; }
-.time-row > div { min-width:0; width:100%; }
-.time-row input { min-width:0 !important; width:100% !important; }
-.primary {
-  width:100%; border:0; border-radius:12px; background:var(--sage);
-  color:white; padding:15px; font-size:14px; font-weight:650; margin-top:10px;
-}
-.secondary {
-  width:100%; border:1px solid var(--beige); border-radius:12px;
-  background:transparent; color:var(--charcoal); padding:12px;
-  font-size:13px; margin-top:9px;
-}
+.time-row > div { min-width:0; }
+.primary { width:100%; border:0; border-radius:12px; background:var(--sage); color:white; padding:15px; font-size:14px; font-weight:650; margin-top:10px; }
+.secondary { width:100%; border:1px solid var(--beige); border-radius:12px; background:transparent; color:var(--charcoal); padding:12px; font-size:13px; margin-top:9px; }
 .schedule-item { background:var(--ivory); border-radius:13px; padding:15px; margin:12px 0; }
 .schedule-date { font-size:11px; color:var(--sage); }
-.schedule-title { font-size:15px; font-weight:650; margin:7px 0; }
-.schedule-detail { font-size:12px; color:#77766D; line-height:1.7; }
-.schedule-source {
-  display:inline-block; margin-top:7px; padding:4px 8px;
-  border-radius:20px; background:#EDF1EA; color:var(--sage); font-size:10px;
-}
+.schedule-title { font-size:15px; font-weight:650; margin:7px 0; overflow-wrap:anywhere; }
+.schedule-detail { font-size:12px; color:#77766D; line-height:1.7; overflow-wrap:anywhere; white-space:pre-line; }
+.schedule-source { display:inline-block; margin-top:7px; padding:4px 8px; border-radius:20px; background:#EDF1EA; color:var(--sage); font-size:10px; }
 .schedule-actions { display:flex; gap:8px; margin-top:12px; }
-.schedule-actions button {
-  flex:1; border:0; border-radius:9px; padding:10px 5px;
-  font-size:11px; background:white; color:var(--sage);
-}
+.schedule-actions button { flex:1; border:0; border-radius:9px; padding:10px 5px; font-size:11px; background:white; color:var(--sage); }
 .schedule-actions .delete { color:#a17d70; }
 .choice-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-.choice {
-  border:1px solid var(--beige); background:#FCFBF8; color:var(--charcoal);
-  border-radius:11px; padding:12px 8px; font-size:12px;
-}
+.choice { border:1px solid var(--beige); background:#FCFBF8; color:var(--charcoal); border-radius:11px; padding:12px 8px; font-size:12px; }
 .choice.selected { background:#EDF1EA; border-color:var(--sage); color:var(--sage); font-weight:700; }
-.photo-preview {
-  display:flex; justify-content:center; align-items:center;
-  width:100%; margin-top:12px;
-}
-.photo-box {
-  position:relative; width:100%; max-width:190px;
-  aspect-ratio:1; border-radius:12px; overflow:hidden;
-  background:var(--ivory);
-}
+.photo-preview { display:flex; justify-content:center; align-items:center; width:100%; margin-top:12px; }
+.photo-box { position:relative; width:100%; max-width:190px; aspect-ratio:1; border-radius:12px; overflow:hidden; background:var(--ivory); }
 .photo-box img { width:100%; height:100%; object-fit:cover; }
-.photo-box button {
-  position:absolute; top:7px; right:7px; border:0; border-radius:50%;
-  width:28px; height:28px; background:#45483FCC; color:white; font-size:18px;
-}
-.photo-add {
-  display:flex !important; align-items:center; justify-content:center;
-  text-align:center; width:100%; min-height:120px; padding:20px;
-  margin:10px auto 0; border:1px dashed var(--beige);
-  border-radius:11px; color:var(--sage); font-size:14px;
-  line-height:1.5; background:#FCFBF8; cursor:pointer;
-}
-#photoInput[hidden],#editPhotoInput[hidden] { display:none !important; }
-.photo-add.hidden { display:none !important; }
-.record-row {
-  display:flex; align-items:center; gap:12px; padding:12px 0;
-  border-bottom:1px solid #eee9df; cursor:pointer;
-}
-.record-thumb,.record-placeholder {
-  width:54px; height:54px; flex:0 0 54px; border-radius:10px;
-  object-fit:cover;
-}
-.record-placeholder {
-  background:var(--ivory); display:flex; align-items:center;
-  justify-content:center; color:#aaa48f; font-size:19px;
-}
+.photo-box button { position:absolute; top:7px; right:7px; border:0; border-radius:50%; width:28px; height:28px; background:#45483FCC; color:white; font-size:18px; }
+.photo-add { display:flex!important; align-items:center; justify-content:center; text-align:center; width:100%; min-height:120px; padding:20px; margin:10px auto 0; border:1px dashed var(--beige); border-radius:11px; color:var(--sage); font-size:14px; line-height:1.5; background:#FCFBF8; cursor:pointer; }
+#photoInput[hidden],#editPhotoInput[hidden],#restoreInput { display:none!important; }
+.record-row { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid #eee9df; cursor:pointer; }
+.record-thumb,.no-image { width:54px; height:54px; flex:0 0 54px; border-radius:10px; object-fit:cover; }
+.no-image { background:var(--ivory); display:flex; justify-content:center; align-items:center; color:#928d82; font-size:10px; text-align:center; }
 .record-info { min-width:0; flex:1; }
 .record-info strong { display:block; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .record-info small { display:block; color:#858477; font-size:11px; margin-top:5px; }
 .record-arrow { color:#aaa48f; font-size:18px; }
 .month-group { border-bottom:1px solid #eee9df; }
-.month-summary {
-  display:flex; align-items:center; justify-content:space-between;
-  padding:16px 2px; cursor:pointer; list-style:none;
-  font-size:14px; font-weight:650;
-}
+.month-summary { display:flex; align-items:center; justify-content:space-between; padding:16px 2px; cursor:pointer; list-style:none; font-size:14px; font-weight:650; }
 .month-summary::-webkit-details-marker { display:none; }
 .month-summary::after { content:"＋"; color:var(--sage); font-size:16px; }
 .month-group[open] > .month-summary::after { content:"−"; }
@@ -174,118 +79,60 @@ nav button.active { color:var(--sage); font-weight:700; }
 .detail-photo { width:100%; max-height:340px; object-fit:cover; border-radius:12px; margin:12px 0; }
 .detail-text { font-size:13px; line-height:1.8; white-space:pre-wrap; overflow-wrap:anywhere; }
 .detail-label { color:var(--sage); font-size:11px; margin:14px 0 4px; }
-.delete-record {
-  width:100%; margin-top:10px; padding:13px;
-  border:1px solid #D9BEB5; border-radius:11px;
-  background:#fff; color:#A4776B; font-size:13px;
-}
-.edit-record {
-  width:100%; margin-top:25px; padding:13px;
-  border:1px solid var(--sage); border-radius:11px;
-  background:#EDF1EA; color:var(--sage); font-size:13px; font-weight:650;
-}
-.edit-actions { display:flex; flex-direction:column; gap:2px; margin-top:12px; }
-.hidden { display:none !important; }
-.backup-date {
-  font-size:15px; font-weight:650; margin:8px 0 5px;
-  color:var(--charcoal);
-}
-.backup-note {
-  font-size:11px; line-height:1.7; color:#858477; margin-top:12px;
-}
-.restore-label {
-  display:block; width:100%; margin-top:10px; padding:13px;
-  border:1px solid var(--beige); border-radius:12px;
-  background:transparent; color:var(--charcoal);
-  text-align:center; font-size:13px; cursor:pointer;
-}
-#restoreInput { display:none; }
-.setting-description {
-  font-size:12px; line-height:1.7; color:#858477; margin:0 0 14px;
-}
-.interest-grid {
-  display:grid; grid-template-columns:1fr 1fr; gap:9px;
-}
-.interest-option {
-  display:flex; align-items:center; gap:9px;
-  min-width:0; padding:12px 10px;
-  border:1px solid var(--beige); border-radius:11px;
-  background:#FCFBF8; font-size:12px; line-height:1.4;
-}
-.interest-option input {
-  width:17px; height:17px; flex:0 0 17px;
-  accent-color:var(--sage); margin:0;
-}
-.setting-label {
-  display:block; font-size:13px; font-weight:650; margin:18px 0 7px;
-}
-.setting-input {
-  display:block; width:100%; min-width:0; max-width:100%;
-  padding:13px; border:1px solid #e5dfd4; border-radius:11px;
-  background:#FCFBF8; color:var(--charcoal); font-size:16px;
-  font-family:inherit;
-}
-.setting-status {
-  min-height:18px; margin-top:10px; color:var(--sage);
-  font-size:12px; text-align:center;
-}
+.delete-record { width:100%; margin-top:10px; padding:13px; border:1px solid #D9BEB5; border-radius:11px; background:#fff; color:#A4776B; font-size:13px; }
+.edit-record { width:100%; margin-top:25px; padding:13px; border:1px solid var(--sage); border-radius:11px; background:#EDF1EA; color:var(--sage); font-size:13px; font-weight:650; }
+.hidden { display:none!important; }
+.backup-date { font-size:15px; font-weight:650; margin:8px 0 5px; }
+.backup-note,.setting-description,.muted { font-size:12px; line-height:1.7; color:#858477; }
+.restore-label { display:block; width:100%; margin-top:10px; padding:13px; border:1px solid var(--beige); border-radius:12px; background:transparent; color:var(--charcoal); text-align:center; font-size:13px; cursor:pointer; }
+.interest-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.interest-option { display:flex; align-items:center; gap:9px; min-width:0; padding:12px 10px; border:1px solid var(--beige); border-radius:11px; background:#FCFBF8; font-size:12px; line-height:1.4; }
+.interest-option input { width:17px; height:17px; flex:0 0 17px; accent-color:var(--sage); margin:0; }
+.setting-label { display:block; font-size:13px; font-weight:650; margin:18px 0 7px; }
+.setting-status { min-height:18px; margin-top:10px; color:var(--sage); font-size:12px; text-align:center; }
+.reflect-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:15px 0; }
+.reflect-stat { padding:14px; background:var(--ivory); border-radius:12px; }
+.reflect-stat strong { display:block; font-size:24px; line-height:1.4; color:var(--sage); }
+.reflect-stat small { font-size:11px; color:#858477; }
+.mood-heading { font-size:13px; font-weight:650; margin:20px 0 10px; }
+.mood-row { display:grid; grid-template-columns:minmax(0,105px) minmax(0,1fr) 23px; align-items:center; gap:9px; margin:10px 0; font-size:11px; }
+.mood-track { background:#F0EDE7; height:9px; border-radius:9px; overflow:hidden; }
+.mood-fill { background:var(--sage); height:100%; border-radius:9px; }
+button:disabled { cursor:default; opacity:.55; }
+@media(max-width:360px) { .interest-grid { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">YOHaku</div>
-  <div class="tagline">日常に、余白と発見を。</div>
-</header>
+<header><div class="logo">YOHaku</div><div class="tagline">日常に、余白と発見を。</div></header>
 <main>
 <section id="discover" class="page active">
-  <h1>今日は、どんな余白を？</h1>
-  <div class="subtitle">自分の時間を、少しだけ豊かに。</div>
-
+  <h1>今日は、どんな余白を？</h1><div class="subtitle">自分の時間を、少しだけ豊かに。</div>
   <div class="card">
     <div class="card-top"><h2>MY TIME</h2><span class="tag">予定をつくる</span></div>
     <div class="description">自分のための時間を、先に確保しよう。</div>
-    <div class="preview" id="myTimePreview" aria-live="polite">
-      <small>これからの予定</small><strong>自分の時間をつくってみよう</strong>
-      <p>散歩、読書、何もしない時間も。</p>
-    </div>
-    <button class="action" onclick="showPage('mytime')">予定を確認・登録する　›</button>
+    <div class="preview" id="myTimePreview"><small>これからの予定</small><strong>自分の時間をつくってみよう</strong><p>散歩、読書、何もしない時間も。</p></div>
+    <button class="action" type="button" onclick="showPage('mytime')">予定を確認・登録する　›</button>
   </div>
-
   <div class="card">
     <div class="card-top"><h2>RANDOM</h2><span class="tag">新しい発見</span></div>
     <div class="description">いつもの好みに、新しい出会いを少し混ぜて。</div>
-    <div class="preview" aria-live="polite">
-      <small id="randomLevel">今日のランダム提案</small>
-      <strong id="randomTitle">今日の体験を考えています</strong>
-      <p id="randomDescription">小さな発見を見つけてみよう。</p>
-    </div>
-    <button class="action" onclick="changeRandom()">↻ 別の体験を見る</button>
-    <button class="random-schedule" id="randomScheduleButton" type="button" onclick="scheduleRandomActivity()" disabled>
-      予定を登録する
-    </button>
+    <div class="preview" aria-live="polite"><small id="randomLevel">今日のランダム提案</small><strong id="randomTitle">今日の体験を考えています</strong><p id="randomDescription">小さな発見を見つけてみよう。</p></div>
+    <button class="action" type="button" onclick="changeRandom()">↻ 別の体験を見る</button>
+    <button class="random-schedule" id="randomScheduleButton" type="button" onclick="scheduleRandomActivity()" disabled>予定を登録する</button>
   </div>
-
   <div class="card">
     <div class="card-top"><h2>LOCAL</h2><span class="tag">地域の発見</span></div>
     <div class="description">近くで開催されるイベントを見つけよう。</div>
-    <div class="preview" id="localPreview" aria-live="polite">
-      <small>地域のイベント</small>
-      <strong>地域を設定してみよう</strong>
-      <p>My Pageで地域を登録すると、近くのイベントを検索できます。</p>
-    </div>
+    <div class="preview" id="localPreview"><small>地域のイベント</small><strong>地域を設定してみよう</strong><p>My Pageで地域を登録すると、近くのイベントを検索できます。</p></div>
     <div id="localAction"></div>
   </div>
 </section>
 
 <section id="mytime" class="page">
-  <button class="back" onclick="showPage('discover')">‹ Discoverに戻る</button>
-  <h1>MY TIME</h1>
-  <div class="subtitle">自分のための時間を、予定にしてみよう。</div>
+  <button class="back" type="button" onclick="showPage('discover')">‹ Discoverに戻る</button>
+  <h1>MY TIME</h1><div class="subtitle">自分のための時間を、予定にしてみよう。</div>
   <div class="card">
-    <h2 id="scheduleFormHeading">新しい予定</h2>
-    <div id="randomScheduleNotice" class="schedule-detail hidden">
-      RANDOMで見つけた体験を予定にしよう。日付や時間は自由に変更できます。
-    </div>
+    <h2>新しい予定</h2>
     <form id="scheduleForm">
       <div class="form-group"><label for="scheduleTitle">何をする？</label><input id="scheduleTitle" placeholder="例：公園を散歩する" required></div>
       <div class="form-group"><label for="scheduleDate">日付</label><input id="scheduleDate" type="date" required></div>
@@ -295,72 +142,70 @@ nav button.active { color:var(--sage); font-weight:700; }
       </div></div>
       <div class="form-group"><label for="schedulePlace">場所</label><select id="schedulePlace"><option>自宅</option><option>屋外</option><option>その他</option></select></div>
       <div class="form-group"><label for="scheduleMemo">メモ（任意）</label><textarea id="scheduleMemo" placeholder="持ち物や、やってみたいことなど"></textarea></div>
-      <button class="primary" type="submit">予定を登録する</button>
-      <button class="secondary hidden" id="cancelRandomScheduleButton" type="button" onclick="cancelRandomSchedule()">キャンセル</button>
+      <button class="primary" type="submit">MY TIMEの予定を登録する</button>
     </form>
   </div>
   <div class="card"><h2>これからの予定</h2><div id="scheduleList"></div></div>
 </section>
 
+<section id="randomplan" class="page">
+  <button class="back" type="button" onclick="showPage('discover')">‹ Discoverに戻る</button>
+  <h1>RANDOM</h1><div class="subtitle">見つけた体験を、自分の予定に。</div>
+  <div class="card">
+    <h2>RANDOMから予定をつくる</h2><p class="description">日付や時間は自由に変更できます。</p>
+    <form id="randomForm">
+      <div class="form-group"><label for="randomPlanTitle">何をする？</label><input id="randomPlanTitle" required></div>
+      <div class="form-group"><label for="randomPlanDate">日付</label><input id="randomPlanDate" type="date" required></div>
+      <div class="form-group"><label>時間</label><div class="time-row">
+        <div><label for="randomStart">開始</label><input id="randomStart" type="time" required></div>
+        <div><label for="randomEnd">終了</label><input id="randomEnd" type="time" required></div>
+      </div></div>
+      <div class="form-group"><label for="randomPlace">場所</label><select id="randomPlace"><option>自宅</option><option>屋外</option><option>その他</option></select></div>
+      <div class="form-group"><label for="randomMemo">メモ（任意）</label><textarea id="randomMemo"></textarea></div>
+      <button class="primary" type="submit">RANDOMの予定を登録する</button>
+    </form>
+  </div>
+  <div class="card"><h2>これからの予定</h2><div id="randomScheduleList"></div></div>
+</section>
+
 <section id="record" class="page">
-  <h1>Record</h1>
-  <div class="subtitle">今日の体験を、残しておこう。</div>
+  <h1>Record</h1><div class="subtitle">予定した時間を、体験の記録に。</div>
   <div class="card">
     <form id="recordForm">
       <div class="form-group">
-        <label>何をした？</label>
+        <label>どの予定を記録する？</label>
         <div class="choice-row">
-          <button type="button" class="choice selected" id="freeChoice" onclick="setRecordMode('free')">自由に記録する</button>
-          <button type="button" class="choice" id="scheduleChoice" onclick="setRecordMode('schedule')">MY TIMEの予定から選ぶ</button>
+          <button type="button" class="choice selected" id="myTimeChoice" onclick="setRecordSource('MY TIME')">MY TIMEの予定</button>
+          <button type="button" class="choice" id="randomChoice" onclick="setRecordSource('RANDOM')">RANDOMの予定</button>
         </div>
       </div>
-      <div id="scheduleSelectGroup" class="form-group hidden">
+      <div class="form-group">
         <label for="recordScheduleSelect">予定を選択</label>
-        <select id="recordScheduleSelect"><option value="">予定を選んでください</option></select>
-        <div class="schedule-detail">選んだ予定の内容・日付・メモが自動で入力されます。</div>
+        <select id="recordScheduleSelect" required><option value="">予定を選んでください</option></select>
+        <div id="recordScheduleHelp" class="schedule-detail">Discoverから登録した予定を選んでね。</div>
       </div>
       <div class="form-group"><label for="recordTitle">体験の内容</label><input id="recordTitle" placeholder="例：公園を散歩した" required></div>
       <div class="form-group"><label for="recordDate">日付</label><input id="recordDate" type="date" required></div>
-      <div class="form-group"><label for="recordDuration">所要時間</label>
-        <select id="recordDuration"><option value="">選択しない</option><option>15分未満</option><option>15〜30分</option><option>30〜60分</option><option>1〜2時間</option><option>半日以上</option></select>
-      </div>
-      <div class="form-group"><label for="recordMood">どんな気分だった？</label>
-        <select id="recordMood">
-          <option value="">選択しない</option><option>とても心地よい</option><option>心地よい</option>
-          <option>どちらでもない</option><option>心地悪い</option><option>とても心地悪い</option>
-        </select>
-      </div>
+      <div class="form-group"><label for="recordDuration">所要時間</label><select id="recordDuration"><option value="">選択しない</option><option>15分未満</option><option>15〜30分</option><option>30〜60分</option><option>1〜2時間</option><option>半日以上</option></select></div>
+      <div class="form-group"><label for="recordMood">どんな気分だった？</label><select id="recordMood"><option value="">選択しない</option><option>とても心地よい</option><option>心地よい</option><option>どちらでもない</option><option>心地悪い</option><option>とても心地悪い</option></select></div>
       <div class="form-group"><label for="recordMemo">感想・気づき</label><textarea id="recordMemo" placeholder="感じたことを自由に残そう"></textarea></div>
-      <div class="form-group">
-        <label>写真（任意・1枚）</label>
-        <div class="schedule-detail">写真は自動で縮小して保存します。</div>
-        <div id="photoPreview" class="photo-preview"></div>
-        <label class="photo-add" for="photoInput" id="photoAddLabel">＋ 写真を追加する</label>
-        <input id="photoInput" type="file" accept="image/*" hidden>
-      </div>
+      <div class="form-group"><label>写真（任意・1枚）</label><div class="schedule-detail">写真は自動で縮小して保存します。</div><div id="photoPreview" class="photo-preview"></div><label class="photo-add" for="photoInput" id="photoAddLabel">＋ 写真を追加する</label><input id="photoInput" type="file" accept="image/*" hidden></div>
       <button class="primary" type="submit">記録を保存する</button>
     </form>
   </div>
 </section>
 
 <section id="reflect" class="page">
-  <h1>Reflect</h1>
-  <div class="subtitle">自分の日常を、振り返る。</div>
-  <div class="card">
-    <div id="recordList" class="empty">日々の体験や気分の変化がここに集まります。</div>
-  </div>
+  <h1>Reflect</h1><div class="subtitle">自分の日常を、振り返る。</div>
+  <div class="card" id="reflectOverview"><h2>月の振り返り</h2><p class="muted">体験の記録から、少しずつ日々の変化を見つけよう。</p></div>
+  <div class="card"><h2>体験の記録</h2><div id="recordList" class="empty">日々の体験がここに集まります。</div></div>
   <div id="recordDetail" class="card hidden"></div>
 </section>
 
 <section id="mypage" class="page">
-  <h1>My Page</h1>
-  <div class="subtitle">自分らしい余白を設定しよう。</div>
+  <h1>My Page</h1><div class="subtitle">自分らしい余白を設定しよう。</div>
   <div class="card">
-    <h2>興味・関心</h2>
-    <p class="setting-description">
-      気になるジャンルを選んでね。複数選択できます。<br>
-      選んだ内容を、これからの体験提案に活用します。
-    </p>
+    <h2>興味・関心</h2><p class="setting-description">気になるジャンルを選んでね。複数選択できます。<br>選んだ内容を、これからの体験提案に活用します。</p>
     <div class="interest-grid">
       <label class="interest-option"><input type="checkbox" name="interest" value="自然・散歩">自然・散歩</label>
       <label class="interest-option"><input type="checkbox" name="interest" value="読書・学び">読書・学び</label>
@@ -369,1280 +214,579 @@ nav button.active { color:var(--sage); font-weight:700; }
       <label class="interest-option"><input type="checkbox" name="interest" value="暮らし・リラックス">暮らし・リラックス</label>
       <label class="interest-option"><input type="checkbox" name="interest" value="人との交流・新しい挑戦">人との交流・新しい挑戦</label>
     </div>
-    <div class="setting-label">地域</div>
-    <p class="setting-description">
-      市区町村まで登録すると、近くのイベント情報を探すときに使えます。
-    </p>
-    <label class="setting-label" for="settingPrefecture">都道府県</label>
-    <input class="setting-input" id="settingPrefecture" type="text" placeholder="例：愛知県" autocomplete="address-level1">
-    <label class="setting-label" for="settingCity">市区町村</label>
-    <input class="setting-input" id="settingCity" type="text" placeholder="例：名古屋市天白区" autocomplete="address-level2">
-    <button class="primary" type="button" onclick="saveSettings()">設定を保存する</button>
-    <div id="settingsStatus" class="setting-status" aria-live="polite"></div>
+    <div class="setting-label">地域</div><p class="setting-description">市区町村まで登録すると、近くのイベント情報を探すときに使えます。</p>
+    <label class="setting-label" for="settingPrefecture">都道府県</label><input class="setting-input" id="settingPrefecture" type="text" placeholder="例：愛知県" autocomplete="address-level1">
+    <label class="setting-label" for="settingCity">市区町村</label><input class="setting-input" id="settingCity" type="text" placeholder="例：名古屋市天白区" autocomplete="address-level2">
+    <button class="primary" type="button" onclick="saveSettings()">設定を保存する</button><div id="settingsStatus" class="setting-status" aria-live="polite"></div>
   </div>
-
   <div class="card">
-    <h2>データ管理</h2>
-    <div class="schedule-detail">前回のバックアップ</div>
-    <div id="lastBackupDate" class="backup-date">未作成</div>
+    <h2>データ管理</h2><div class="schedule-detail">前回のバックアップ</div><div id="lastBackupDate" class="backup-date">未作成</div>
     <div class="backup-note">記録・予定・写真をまとめてバックアップできます。</div>
     <button class="primary" type="button" onclick="createBackup()">バックアップを保存する</button>
-    <label class="restore-label" for="restoreInput">バックアップから復元する</label>
-    <input id="restoreInput" type="file" accept=".json,application/json">
-    <div class="backup-note">
-      復元すると、現在の記録・予定・写真はバックアップの内容に置き換わります。
-      大切なデータは、復元前にバックアップしてください。
-    </div>
+    <label class="restore-label" for="restoreInput">バックアップから復元する</label><input id="restoreInput" type="file" accept=".json,application/json">
+    <div class="backup-note">復元すると、現在の記録・予定・写真はバックアップの内容に置き換わります。大切なデータは、復元前にバックアップしてください。</div>
   </div>
 </section>
 </main>
 <nav>
-  <button class="active" onclick="showPage('discover',this)">⌂<br>Discover</button>
-  <button onclick="showPage('record',this)">＋<br>Record</button>
-  <button onclick="showPage('reflect',this)">◷<br>Reflect</button>
-  <button onclick="showPage('mypage',this)">○<br>My Page</button>
+  <button class="active" data-page="discover" onclick="showPage('discover')">⌂<br>Discover</button>
+  <button data-page="record" onclick="showPage('record')">＋<br>Record</button>
+  <button data-page="reflect" onclick="showPage('reflect')">◷<br>Reflect</button>
+  <button data-page="mypage" onclick="showPage('mypage')">○<br>My Page</button>
 </nav>
-
 <script>
-/* RANDOM体験データ */
+'use strict';
+const $=id=>document.getElementById(id);
+const STORE={schedules:'yohakuSchedules',records:'yohakuRecords',settings:'yohakuSettings',backup:'yohakuLastBackupAt'};
+const CATEGORIES=['自然・散歩','読書・学び','料理・ものづくり','街歩き・お出かけ','暮らし・リラックス','人との交流・新しい挑戦'];
+const MOODS=['とても心地よい','心地よい','どちらでもない','心地悪い','とても心地悪い'];
+const DURATIONS=['15分未満','15〜30分','30〜60分','1〜2時間','半日以上'];
 const activities = [
-  {category:"自然・散歩",type:"定番",level:"気軽に",duration:"15分",title:"いつもと違う道を歩いてみる",desc:"見慣れた街にも、小さな発見が隠れているかも。"},
-  {category:"自然・散歩",type:"定番",level:"気軽に",duration:"20分",title:"公園で季節の植物を探す",desc:"足元や木々の色に目を向けてみよう。"},
-  {category:"自然・散歩",type:"新しい体験",level:"ちょっと挑戦",duration:"60分",title:"身近な野鳥を探してみる",desc:"鳴き声に耳を澄ませて、いつもの公園を観察場所に。"},
-  {category:"自然・散歩",type:"新しい体験",level:"ちょっと挑戦",duration:"半日",title:"行ったことのない自然公園へ",desc:"少し足を延ばして、知らない景色に会いに行こう。"},
-  {category:"自然・散歩",type:"定番",level:"気軽に",duration:"30分",title:"空を眺めながら散歩する",desc:"雲の形や空の色をゆっくり楽しもう。"},
-  {category:"自然・散歩",type:"新しい体験",level:"気軽に",duration:"30分",title:"身近な草花を写真に撮る",desc:"小さな自然を探しながら、いつもの道を歩いてみよう。"},
-
-  {category:"読書・学び",type:"定番",level:"気軽に",duration:"20分",title:"お気に入りの本を10ページ読む",desc:"スマホを置いて、物語に浸ってみよう。"},
-  {category:"読書・学び",type:"定番",level:"気軽に",duration:"15分",title:"気になる言葉をひとつ調べる",desc:"小さな知識が、次の興味につながるかも。"},
-  {category:"読書・学び",type:"新しい体験",level:"気軽に",duration:"60分",title:"図書館で知らない棚をのぞく",desc:"普段選ばないジャンルに出会ってみよう。"},
-  {category:"読書・学び",type:"新しい体験",level:"ちょっと挑戦",duration:"90分",title:"気になる講座や公開講義に参加する",desc:"知らない分野の入口を、少しだけのぞいてみよう。"},
-  {category:"読書・学び",type:"定番",level:"気軽に",duration:"20分",title:"手書きで気づきをまとめる",desc:"覚えておきたいことを、自分の言葉で。"},
-  {category:"読書・学び",type:"新しい体験",level:"気軽に",duration:"30分",title:"書店で普段読まない雑誌を選ぶ",desc:"偶然目に留まったテーマから、新しい関心を探そう。"},
-
-  {category:"料理・ものづくり",type:"定番",level:"気軽に",duration:"20分",title:"いつもと違う飲み物を淹れる",desc:"香りや温度を楽しむ時間をつくろう。"},
-  {category:"料理・ものづくり",type:"新しい体験",level:"ちょっと挑戦",duration:"90分",title:"初めての料理に挑戦する",desc:"知らない食材や調理法をひとつ取り入れてみよう。"},
-  {category:"料理・ものづくり",type:"定番",level:"気軽に",duration:"30分",title:"紙とペンで小さな絵を描く",desc:"上手さより、手を動かすことを楽しもう。"},
-  {category:"料理・ものづくり",type:"新しい体験",level:"ちょっと挑戦",duration:"半日",title:"陶芸やクラフトの体験教室を探す",desc:"手を動かして、形に残るものをつくってみよう。"},
-  {category:"料理・ものづくり",type:"定番",level:"気軽に",duration:"20分",title:"身近な材料で何かを作る",desc:"家にあるものから、ちょっとした工夫を。"},
-  {category:"料理・ものづくり",type:"新しい体験",level:"ちょっと挑戦",duration:"60分",title:"パンやお菓子を手作りする",desc:"工程を楽しみながら、できたてを味わおう。"},
-
-  {category:"街歩き・お出かけ",type:"定番",level:"気軽に",duration:"30分",title:"近所のお店をひとつのぞく",desc:"知らなかったお気に入りが見つかるかも。"},
-  {category:"街歩き・お出かけ",type:"新しい体験",level:"ちょっと挑戦",duration:"60分",title:"降りたことのない駅で散策",desc:"目的を決めず、街の雰囲気を味わおう。"},
-  {category:"街歩き・お出かけ",type:"定番",level:"気軽に",duration:"60分",title:"行ったことのない喫茶店へ",desc:"いつもと違う場所でひと休み。"},
-  {category:"街歩き・お出かけ",type:"新しい体験",level:"ちょっと挑戦",duration:"半日",title:"小さな美術館や博物館を訪ねる",desc:"気になった展示を、自分のペースで味わおう。"},
-  {category:"街歩き・お出かけ",type:"定番",level:"気軽に",duration:"20分",title:"いつもと違う道で帰ってみる",desc:"小さな寄り道を楽しんでみよう。"},
-  {category:"街歩き・お出かけ",type:"新しい体験",level:"気軽に",duration:"60分",title:"地元の市場や直売所を訪ねる",desc:"地域ならではの食べ物や人の雰囲気に触れてみよう。"},
-
-  {category:"暮らし・リラックス",type:"定番",level:"気軽に",duration:"10分",title:"何もしない時間を10分つくる",desc:"予定も画面も置いて、ひと息つこう。"},
-  {category:"暮らし・リラックス",type:"新しい体験",level:"気軽に",duration:"30分",title:"家の中に小さな読書スペースをつくる",desc:"椅子や照明を少し変えて、自分の居場所を整えよう。"},
-  {category:"暮らし・リラックス",type:"定番",level:"気軽に",duration:"15分",title:"ゆっくりストレッチをする",desc:"呼吸に合わせて、身体をいたわろう。"},
-  {category:"暮らし・リラックス",type:"新しい体験",level:"ちょっと挑戦",duration:"60分",title:"初めてのヨガや呼吸法を試す",desc:"動画や体験会を参考に、身体と呼吸に向き合おう。"},
-  {category:"暮らし・リラックス",type:"定番",level:"気軽に",duration:"15分",title:"お気に入りの音楽を聴く",desc:"目を閉じて、音に集中してみよう。"},
-  {category:"暮らし・リラックス",type:"新しい体験",level:"気軽に",duration:"30分",title:"部屋に飾る小さな花を選ぶ",desc:"季節の花をひとつ選んで、暮らしに彩りを添えよう。"},
-
-  {category:"人との交流・新しい挑戦",type:"定番",level:"気軽に",duration:"15分",title:"しばらく会っていない人に連絡する",desc:"短いメッセージからつながりを。"},
-  {category:"人との交流・新しい挑戦",type:"新しい体験",level:"ちょっと挑戦",duration:"60分",title:"初心者向けのワークショップに参加する",desc:"初めての場所で、同じ関心を持つ人と出会ってみよう。"},
-  {category:"人との交流・新しい挑戦",type:"定番",level:"気軽に",duration:"30分",title:"誰かとゆっくり話す時間をつくる",desc:"最近のことを、ゆっくり共有してみよう。"},
-  {category:"人との交流・新しい挑戦",type:"新しい体験",level:"ちょっと挑戦",duration:"半日",title:"地域のボランティア活動を調べる",desc:"自分にできそうな小さな関わり方を探してみよう。"},
-  {category:"人との交流・新しい挑戦",type:"定番",level:"気軽に",duration:"20分",title:"家族や友人に感謝を伝える",desc:"ちょっとした言葉を、直接届けてみよう。"},
-  {category:"人との交流・新しい挑戦",type:"新しい体験",level:"ちょっと挑戦",duration:"60分",title:"初めてのスポーツや運動を体験する",desc:"初心者向けの体験会などで、新しい楽しみを探そう。"}
+  {category:'自然・散歩',type:'定番',level:'気軽に',duration:'15分',title:'いつもと違う道を歩いてみる',desc:'見慣れた街にも、小さな発見が隠れているかも。'},
+  {category:'自然・散歩',type:'定番',level:'気軽に',duration:'20分',title:'公園で季節の植物を探す',desc:'足元や木々の色に目を向けてみよう。'},
+  {category:'自然・散歩',type:'新しい体験',level:'ちょっと挑戦',duration:'60分',title:'身近な野鳥を探してみる',desc:'鳴き声に耳を澄ませて、いつもの公園を観察場所に。'},
+  {category:'自然・散歩',type:'新しい体験',level:'ちょっと挑戦',duration:'半日',title:'行ったことのない自然公園へ',desc:'少し足を延ばして、知らない景色に会いに行こう。'},
+  {category:'自然・散歩',type:'定番',level:'気軽に',duration:'30分',title:'空を眺めながら散歩する',desc:'雲の形や空の色をゆっくり楽しもう。'},
+  {category:'自然・散歩',type:'新しい体験',level:'気軽に',duration:'30分',title:'身近な草花を写真に撮る',desc:'小さな自然を探しながら、いつもの道を歩いてみよう。'},
+  {category:'読書・学び',type:'定番',level:'気軽に',duration:'20分',title:'お気に入りの本を10ページ読む',desc:'スマホを置いて、物語に浸ってみよう。'},
+  {category:'読書・学び',type:'定番',level:'気軽に',duration:'15分',title:'気になる言葉をひとつ調べる',desc:'小さな知識が、次の興味につながるかも。'},
+  {category:'読書・学び',type:'新しい体験',level:'気軽に',duration:'60分',title:'図書館で知らない棚をのぞく',desc:'普段選ばないジャンルに出会ってみよう。'},
+  {category:'読書・学び',type:'新しい体験',level:'ちょっと挑戦',duration:'90分',title:'気になる講座や公開講義に参加する',desc:'知らない分野の入口を、少しだけのぞいてみよう。'},
+  {category:'読書・学び',type:'定番',level:'気軽に',duration:'20分',title:'手書きで気づきをまとめる',desc:'覚えておきたいことを、自分の言葉で。'},
+  {category:'読書・学び',type:'新しい体験',level:'気軽に',duration:'30分',title:'書店で普段読まない雑誌を選ぶ',desc:'偶然目に留まったテーマから、新しい関心を探そう。'},
+  {category:'料理・ものづくり',type:'定番',level:'気軽に',duration:'20分',title:'いつもと違う飲み物を淹れる',desc:'香りや温度を楽しむ時間をつくろう。'},
+  {category:'料理・ものづくり',type:'新しい体験',level:'ちょっと挑戦',duration:'90分',title:'初めての料理に挑戦する',desc:'知らない食材や調理法をひとつ取り入れてみよう。'},
+  {category:'料理・ものづくり',type:'定番',level:'気軽に',duration:'30分',title:'紙とペンで小さな絵を描く',desc:'上手さより、手を動かすことを楽しもう。'},
+  {category:'料理・ものづくり',type:'新しい体験',level:'ちょっと挑戦',duration:'半日',title:'陶芸やクラフトの体験教室を探す',desc:'手を動かして、形に残るものをつくってみよう。'},
+  {category:'料理・ものづくり',type:'定番',level:'気軽に',duration:'20分',title:'身近な材料で何かを作る',desc:'家にあるものから、ちょっとした工夫を。'},
+  {category:'料理・ものづくり',type:'新しい体験',level:'ちょっと挑戦',duration:'60分',title:'パンやお菓子を手作りする',desc:'工程を楽しみながら、できたてを味わおう。'},
+  {category:'街歩き・お出かけ',type:'定番',level:'気軽に',duration:'30分',title:'近所のお店をひとつのぞく',desc:'知らなかったお気に入りが見つかるかも。'},
+  {category:'街歩き・お出かけ',type:'新しい体験',level:'ちょっと挑戦',duration:'60分',title:'降りたことのない駅で散策',desc:'目的を決めず、街の雰囲気を味わおう。'},
+  {category:'街歩き・お出かけ',type:'定番',level:'気軽に',duration:'60分',title:'行ったことのない喫茶店へ',desc:'いつもと違う場所でひと休み。'},
+  {category:'街歩き・お出かけ',type:'新しい体験',level:'ちょっと挑戦',duration:'半日',title:'小さな美術館や博物館を訪ねる',desc:'気になった展示を、自分のペースで味わおう。'},
+  {category:'街歩き・お出かけ',type:'定番',level:'気軽に',duration:'20分',title:'いつもと違う道で帰ってみる',desc:'小さな寄り道を楽しんでみよう。'},
+  {category:'街歩き・お出かけ',type:'新しい体験',level:'気軽に',duration:'60分',title:'地元の市場や直売所を訪ねる',desc:'地域ならではの食べ物や人の雰囲気に触れてみよう。'},
+  {category:'暮らし・リラックス',type:'定番',level:'気軽に',duration:'10分',title:'何もしない時間を10分つくる',desc:'予定も画面も置いて、ひと息つこう。'},
+  {category:'暮らし・リラックス',type:'新しい体験',level:'気軽に',duration:'30分',title:'家の中に小さな読書スペースをつくる',desc:'椅子や照明を少し変えて、自分の居場所を整えよう。'},
+  {category:'暮らし・リラックス',type:'定番',level:'気軽に',duration:'15分',title:'ゆっくりストレッチをする',desc:'呼吸に合わせて、身体をいたわろう。'},
+  {category:'暮らし・リラックス',type:'新しい体験',level:'ちょっと挑戦',duration:'60分',title:'初めてのヨガや呼吸法を試す',desc:'動画や体験会を参考に、身体と呼吸に向き合おう。'},
+  {category:'暮らし・リラックス',type:'定番',level:'気軽に',duration:'15分',title:'お気に入りの音楽を聴く',desc:'目を閉じて、音に集中してみよう。'},
+  {category:'暮らし・リラックス',type:'新しい体験',level:'気軽に',duration:'30分',title:'部屋に飾る小さな花を選ぶ',desc:'季節の花をひとつ選んで、暮らしに彩りを添えよう。'},
+  {category:'人との交流・新しい挑戦',type:'定番',level:'気軽に',duration:'15分',title:'しばらく会っていない人に連絡する',desc:'短いメッセージからつながりを。'},
+  {category:'人との交流・新しい挑戦',type:'新しい体験',level:'ちょっと挑戦',duration:'60分',title:'初心者向けのワークショップに参加する',desc:'初めての場所で、同じ関心を持つ人と出会ってみよう。'},
+  {category:'人との交流・新しい挑戦',type:'定番',level:'気軽に',duration:'30分',title:'誰かとゆっくり話す時間をつくる',desc:'最近のことを、ゆっくり共有してみよう。'},
+  {category:'人との交流・新しい挑戦',type:'新しい体験',level:'ちょっと挑戦',duration:'半日',title:'地域のボランティア活動を調べる',desc:'自分にできそうな小さな関わり方を探してみよう。'},
+  {category:'人との交流・新しい挑戦',type:'定番',level:'気軽に',duration:'20分',title:'家族や友人に感謝を伝える',desc:'ちょっとした言葉を、直接届けてみよう。'},
+  {category:'人との交流・新しい挑戦',type:'新しい体験',level:'ちょっと挑戦',duration:'60分',title:'初めてのスポーツや運動を体験する',desc:'初心者向けの体験会などで、新しい楽しみを探そう。'}
 ];
-
-let lastIndex=-1;
-let lastCategory="";
-let lastType="";
-let recentActivityIndexes=[];
-let currentRandomActivity=null;
-let pendingRandomSchedule=null;
-
-let pendingScheduleId=null;
-let pendingScheduleInfo=null;
-let recordMode="free";
-let selectedPhoto=null;
-let previewUrl=null;
-let dbPromise=null;
-
-let editingRecordId=null;
-let editSelectedPhoto=null;
-let editOriginalPhotoId=null;
-let editPreviewUrl=null;
-
-const LAST_BACKUP_KEY="yohakuLastBackupAt";
-const SETTINGS_KEY="yohakuSettings";
-
-function todayString() {
-  const d=new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+let currentRandomActivity=null,randomHistory=[],lastCategory='',lastType='',randomDraft=null;
+let recordSource='MY TIME',selectedPhoto=null,photoPreviewUrl=null;
+let editingRecordId=null,editSelectedPhoto=null,editOriginalPhotoId=null,editPreviewUrl=null;
+let dbPromise=null,recordRenderToken=0,reflectMonth='';
+let recordThumbUrls=[];
+function uid(prefix){return prefix+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);}
+function todayString(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function loadData(key){try{const v=JSON.parse(localStorage.getItem(key));return Array.isArray(v)?v:[]}catch(e){return [];}}
+function saveData(key,value){localStorage.setItem(key,JSON.stringify(value));}
+function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function formatDate(date){if(!date)return '';const d=new Date(date+'T00:00:00');if(Number.isNaN(d.getTime()))return date;return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;}
+function monthKey(date){return date?date.slice(0,7):'日付未設定';}
+function monthLabel(key){if(key==='日付未設定')return key;const [y,m]=key.split('-');return `${y}年${Number(m)}月`;}
+function getSchedules(){return loadData(STORE.schedules).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));}
+function isRandom(s){return s.source==='RANDOM';}
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+  if(id==='discover')renderLocalPreview();
+  if(id==='mytime'||id==='randomplan')renderSchedules();
+  if(id==='record')refreshScheduleChoices();
+  if(id==='reflect')renderRecords();
+  if(id==='mypage'){renderSettings();renderLastBackupDate();}
+  window.scrollTo(0,0);
 }
-function showPage(id,button) {
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-  if(button) button.classList.add("active");
-  else {
-    const index={discover:0,record:1,reflect:2,mypage:3}[id];
-    document.querySelectorAll("nav button")[index]?.classList.add("active");
-  }
-  if(id==="discover") {
-    renderSchedules();
-    renderLocalPreview();
-  }
-  if(id==="mytime") renderSchedules();
-  if(id==="record") refreshScheduleChoices();
-  if(id==="reflect") renderRecords();
-  if(id==="mypage") {
-    renderLastBackupDate();
-    renderSettings();
-  }
+function loadSettings(){
+  try{const s=JSON.parse(localStorage.getItem(STORE.settings));return {
+    interests:Array.isArray(s?.interests)?s.interests:[],
+    prefecture:typeof s?.prefecture==='string'?s.prefecture:'',
+    city:typeof s?.city==='string'?s.city:''
+  };}catch(e){return {interests:[],prefecture:'',city:''};}
 }
-function loadData(key) {
-  try { return JSON.parse(localStorage.getItem(key)) || []; }
-  catch(e) { return []; }
-}
-function saveData(key,data) { localStorage.setItem(key,JSON.stringify(data)); }
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function formatDate(date) {
-  if(!date) return "";
-  const d=new Date(date+"T00:00:00");
-  if(Number.isNaN(d.getTime())) return date;
-  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
-}
-
-/* RANDOM：興味との連動と、意外な体験との出会い */
-function getRandomCandidates() {
+function changeRandom(){
   const interests=loadSettings().interests;
-  const all=activities.map((activity,index)=>({
-    activity,index,interestMatch:interests.includes(activity.category)
-  }));
-  if(!interests.length) return all;
-  return all;
+  const all=activities.map((activity,index)=>({activity,index,match:interests.includes(activity.category)}));
+  const preferred=all.filter(x=>x.match),discovery=all.filter(x=>!x.match);
+  let pool=all;
+  if(interests.length&&preferred.length&&discovery.length)pool=Math.random()<.25?discovery:preferred;
+  else if(preferred.length)pool=preferred;
+  let choices=pool.filter(x=>!randomHistory.includes(x.index));
+  if(!choices.length)choices=pool;
+  const newCategory=choices.filter(x=>x.activity.category!==lastCategory);
+  if(newCategory.length)choices=newCategory;
+  const wantedType=lastType==='定番'?'新しい体験':'定番';
+  const alternating=choices.filter(x=>x.activity.type===wantedType);
+  if(alternating.length)choices=alternating;
+  const selected=choices[Math.floor(Math.random()*choices.length)];
+  randomHistory.push(selected.index);if(randomHistory.length>3)randomHistory.shift();
+  lastCategory=selected.activity.category;lastType=selected.activity.type;
+  currentRandomActivity=selected.activity;
+  $('randomLevel').textContent=`${selected.activity.type} ・ ${selected.activity.level} ・ ${selected.activity.duration}`;
+  $('randomTitle').textContent=selected.activity.title;
+  $('randomDescription').textContent=selected.activity.desc;
+  $('randomScheduleButton').disabled=false;
 }
-function changeRandom() {
-  const candidates=getRandomCandidates();
-  const interests=loadSettings().interests;
-  const preferred=candidates.filter(item=>item.interestMatch);
-  const discovery=candidates.filter(item=>!item.interestMatch);
-
-  let pool=candidates;
-  if(interests.length && preferred.length && discovery.length) {
-    pool=Math.random()<0.25 ? discovery : preferred;
-  } else if(preferred.length) {
-    pool=preferred;
-  }
-
-  let available=pool.filter(item=>!recentActivityIndexes.includes(item.index));
-  if(!available.length) available=pool;
-
-  const differentCategory=available.filter(item=>item.activity.category!==lastCategory);
-  if(differentCategory.length) available=differentCategory;
-
-  const nextType=lastType==="定番" ? "新しい体験" : "定番";
-  const matchingType=available.filter(item=>item.activity.type===nextType);
-  if(matchingType.length) available=matchingType;
-
-  if(!available.length) available=candidates;
-  const selected=available[Math.floor(Math.random()*available.length)];
-
-  lastIndex=selected.index;
-  lastCategory=selected.activity.category;
-  lastType=selected.activity.type;
-  recentActivityIndexes.push(selected.index);
-  if(recentActivityIndexes.length>3) recentActivityIndexes.shift();
-
-  renderRandomActivity(selected.activity);
+function resetRandomHistory(){randomHistory=[];lastCategory='';lastType='';currentRandomActivity=null;}
+function durationToTimes(duration){
+  const minutes={'10分':10,'15分':15,'20分':20,'30分':30,'60分':60,'90分':90,'半日':300}[duration]||60;
+  const time=total=>`${String(Math.floor(total/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')}`;
+  return {start:'10:00',end:time(600+minutes)};
 }
-function renderRandomActivity(activity) {
-  if(!activity) return;
-  currentRandomActivity=activity;
-  const settings=loadSettings();
-  randomLevel.textContent=`${activity.type} ・ ${activity.level} ・ ${activity.duration}`;
-  randomTitle.textContent=activity.title;
-  randomDescription.textContent=activity.desc;
-  randomScheduleButton.disabled=false;
+function scheduleRandomActivity(){
+  if(!currentRandomActivity)return;
+  const a=currentRandomActivity,t=durationToTimes(a.duration);
+  randomDraft={category:a.category,activityType:a.type,description:a.desc,duration:a.duration};
+  $('randomForm').reset();$('randomPlanTitle').value=a.title;$('randomPlanDate').value=todayString();
+  $('randomStart').value=t.start;$('randomEnd').value=t.end;
+  $('randomPlace').value=CATEGORIES.indexOf(a.category)===0||CATEGORIES.indexOf(a.category)===3?'屋外':
+    CATEGORIES.indexOf(a.category)===2||CATEGORIES.indexOf(a.category)===4?'自宅':'その他';
+  $('randomMemo').value=`${a.desc}\n\nジャンル：${a.category}\n体験タイプ：${a.type}\n所要時間の目安：${a.duration}`;
+  showPage('randomplan');
 }
-function renderRandomPreview() {
-  const candidates=getRandomCandidates();
-  const current=candidates.find(item=>item.index===lastIndex);
-  if(current && current.activity===currentRandomActivity) {
-    renderRandomActivity(current.activity);
-  } else {
-    changeRandom();
-  }
-}
-function resetRandomHistory() {
-  lastIndex=-1;
-  lastCategory="";
-  lastType="";
-  recentActivityIndexes=[];
-  currentRandomActivity=null;
-}
-
-/* RANDOMからMY TIMEへ予定登録 */
-function durationToTimes(duration) {
-  const minutes={
-    "15分":15,"20分":20,"30分":30,"60分":60,
-    "90分":90,"半日":300
-  }[duration] || 60;
-  const startMinutes=10*60;
-  const endMinutes=startMinutes+minutes;
-  const format=value=>`${String(Math.floor(value/60)%24).padStart(2,"0")}:${String(value%60).padStart(2,"0")}`;
-  return {start:format(startMinutes),end:format(endMinutes)};
-}
-function scheduleRandomActivity() {
-  if(!currentRandomActivity) return;
-  const activity=currentRandomActivity;
-  const times=durationToTimes(activity.duration);
-
-  pendingRandomSchedule={
-    title:activity.title,
-    category:activity.category,
-    activityType:activity.type,
-    description:activity.desc,
-    duration:activity.duration
-  };
-
-  scheduleForm.reset();
-  scheduleTitle.value=activity.title;
-  scheduleDate.value=todayString();
-  startTime.value=times.start;
-  endTime.value=times.end;
-  schedulePlace.value=
-    activity.category==="自然・散歩" || activity.category==="街歩き・お出かけ"
-      ? "屋外"
-      : activity.category==="暮らし・リラックス" || activity.category==="料理・ものづくり"
-        ? "自宅" : "その他";
-  scheduleMemo.value=
-    `RANDOMで見つけた体験\n${activity.desc}\n\nジャンル：${activity.category}\n体験タイプ：${activity.type}\n所要時間の目安：${activity.duration}`;
-  randomScheduleNotice.classList.remove("hidden");
-  document.getElementById("cancelRandomScheduleButton").classList.remove("hidden");
-  scheduleFormHeading.textContent="RANDOMから予定をつくる";
-  showPage("mytime");
-}
-function cancelRandomSchedule() {
-  pendingRandomSchedule=null;
-  scheduleForm.reset();
-  scheduleDate.value=todayString();
-  startTime.value="10:00";
-  endTime.value="11:00";
-  randomScheduleNotice.classList.add("hidden");
-  document.getElementById("cancelRandomScheduleButton").classList.add("hidden");
-  scheduleFormHeading.textContent="新しい予定";
-}
-
-/* LOCAL：登録地域を使って外部の最新イベント検索へ */
-function renderLocalPreview() {
-  const settings=loadSettings();
-  const region=[settings.prefecture,settings.city].filter(Boolean).join(" ");
-  const preview=document.getElementById("localPreview");
-  const action=document.getElementById("localAction");
-  if(!preview || !action) return;
-
-  if(!region) {
-    preview.innerHTML=`
-      <small>地域のイベント</small>
-      <strong>地域を設定してみよう</strong>
-      <p>My Pageで地域を登録すると、近くのイベントを検索できます。</p>
-    `;
-    action.innerHTML=`
-      <button class="action local-link" type="button" onclick="showPage('mypage')">
-        地域を設定する　›
-      </button>
-    `;
+function renderLocalPreview(){
+  const s=loadSettings(),region=[s.prefecture,s.city].filter(Boolean).join(' ');
+  if(!region){
+    $('localPreview').innerHTML='<small>地域のイベント</small><strong>地域を設定してみよう</strong><p>My Pageで地域を登録すると、近くのイベントを検索できます。</p>';
+    $('localAction').innerHTML='<button class="action" type="button" onclick="showPage(\'mypage\')">地域を設定する　›</button>';
     return;
   }
-
-  const query=`${region} イベント 今週末`;
-  const searchUrl="https://www.google.com/search?q="+encodeURIComponent(query);
-  preview.innerHTML=`
-    <small>登録した地域</small>
-    <strong>${escapeHTML(region)}</strong>
-    <p>最新の開催情報を検索できます。検索結果から開催日や場所を確認してね。</p>
-  `;
-  action.innerHTML=`
-    <a class="action local-link" href="${searchUrl}" target="_blank" rel="noopener noreferrer">
-      近くのイベントを探す　↗
-    </a>
-  `;
+  $('localPreview').innerHTML=`<small>登録した地域</small><strong>${escapeHTML(region)}</strong><p>最新の開催情報を検索できます。検索結果から開催日や場所を確認してね。</p>`;
+  const url='https://www.google.com/search?q='+encodeURIComponent(region+' イベント 今週末');
+  $('localAction').innerHTML=`<a class="action" href="${url}" target="_blank" rel="noopener noreferrer">近くのイベントを探す　↗</a>`;
 }
-
-/* DiscoverのMY TIMEカードは、常に「自分の時間をつくる」入口として表示する */
-function renderPreview(schedules) {
-  myTimePreview.innerHTML=`
-    <small>これからの予定</small>
-    <strong>自分の時間をつくってみよう</strong>
-    <p>散歩、読書、何もしない時間も。</p>
-  `;
+function createSchedule(form,source){
+  const prefix=source==='RANDOM'?'random':'mytime';
+  const val=name=>$(prefix+name).value;
+  const start=source==='RANDOM'?$('randomStart').value:$('startTime').value;
+  const end=source==='RANDOM'?$('randomEnd').value:$('endTime').value;
+  if(end<=start){alert('終了時刻は開始時刻より後に設定してね。');return false;}
+  if(source==='RANDOM'&&!randomDraft){alert('Discoverから体験を選び直してね。');return false;}
+  const s={id:uid('schedule'),title:source==='RANDOM'?$('randomPlanTitle').value.trim():$('scheduleTitle').value.trim(),
+    date:source==='RANDOM'?$('randomPlanDate').value:$('scheduleDate').value,
+    start,end,place:source==='RANDOM'?$('randomPlace').value:$('schedulePlace').value,
+    memo:source==='RANDOM'?$('randomMemo').value.trim():$('scheduleMemo').value.trim(),
+    source};
+  if(!s.title){alert('予定の内容を入力してね。');return false;}
+  if(source==='RANDOM')Object.assign(s,{category:randomDraft.category,activityType:randomDraft.activityType,description:randomDraft.description,suggestedDuration:randomDraft.duration});
+  try{saveData(STORE.schedules,[...loadData(STORE.schedules),s]);}catch(e){alert('予定を保存できませんでした。');return false;}
+  form.reset();
+  if(source==='RANDOM'){
+    randomDraft=null;$('randomPlanDate').value=todayString();$('randomStart').value='10:00';$('randomEnd').value='11:00';
+  }else{
+    $('scheduleDate').value=todayString();$('startTime').value='10:00';$('endTime').value='11:00';
+  }
+  renderSchedules();alert(`${source}の予定を登録したよ！`);return true;
 }
-
-function renderSchedules() {
-  const schedules=loadData("yohakuSchedules").sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
-  scheduleList.innerHTML=schedules.length ? schedules.map(s=>`
+$('scheduleForm').addEventListener('submit',e=>{e.preventDefault();createSchedule(e.target,'MY TIME');});
+$('randomForm').addEventListener('submit',e=>{e.preventDefault();createSchedule(e.target,'RANDOM');});
+function renderSchedules(){
+  const schedules=getSchedules();
+  const html=schedules.length?schedules.map(s=>`
     <div class="schedule-item">
-      <div class="schedule-date">${formatDate(s.date)}　${escapeHTML(s.start)}〜${escapeHTML(s.end)}</div>
+      <div class="schedule-date">${escapeHTML(formatDate(s.date))}　${escapeHTML(s.start||'')}〜${escapeHTML(s.end||'')}</div>
       <div class="schedule-title">${escapeHTML(s.title)}</div>
-      <div class="schedule-detail">場所：${escapeHTML(s.place)}${s.memo?"<br>メモ："+escapeHTML(s.memo):""}</div>
-      ${s.source==="RANDOM"?'<div class="schedule-source">RANDOMから見つけた体験</div>':""}
-      <div class="schedule-actions">
-        <button onclick="completeSchedule('${escapeHTML(s.id)}')">実施により記録</button>
-        <button class="delete" onclick="deleteSchedule('${escapeHTML(s.id)}')">実施せず・削除</button>
-      </div>
-    </div>`).join("") : `<div class="empty">まだ予定はありません。<br>自分のための時間をつくってみよう。</div>`;
-  renderPreview(schedules);
+      <div class="schedule-detail">場所：${escapeHTML(s.place||'')}${s.memo?'\nメモ：'+escapeHTML(s.memo):''}</div>
+      <div class="schedule-source">${isRandom(s)?'RANDOM':'MY TIME'}</div>
+      <div class="schedule-actions"><button type="button" data-action="complete" data-id="${escapeHTML(s.id)}">実施により記録</button><button type="button" class="delete" data-action="delete" data-id="${escapeHTML(s.id)}">実施せず・削除</button></div>
+    </div>`).join(''):'<div class="empty">まだ予定はありません。<br>自分のための時間をつくってみよう。</div>';
+  $('scheduleList').innerHTML=html;
+  $('randomScheduleList').innerHTML=html;
+  // DiscoverのMY TIMEは予定内容ではなく、いつも入口のメッセージを表示する。
+  $('myTimePreview').innerHTML='<small>これからの予定</small><strong>自分の時間をつくってみよう</strong><p>散歩、読書、何もしない時間も。</p>';
 }
-scheduleForm.addEventListener("submit",e=>{
-  e.preventDefault();
-  const date=scheduleDate.value,start=startTime.value,end=endTime.value;
-  if(end<=start) { alert("終了時刻は開始時刻より後に設定してね。"); return; }
-
-  const schedules=loadData("yohakuSchedules");
-  const isRandom=!!pendingRandomSchedule;
-
-  const newSchedule={
-    id:Date.now().toString(),
-    title:scheduleTitle.value.trim(),
-    date,start,end,
-    place:schedulePlace.value,
-    memo:scheduleMemo.value.trim()
-  };
-
-  if(isRandom) {
-    newSchedule.source="RANDOM";
-    newSchedule.category=pendingRandomSchedule.category;
-    newSchedule.activityType=pendingRandomSchedule.activityType;
-    newSchedule.description=pendingRandomSchedule.description;
-    newSchedule.suggestedDuration=pendingRandomSchedule.duration;
+function handleScheduleClick(event){
+  const button=event.target.closest('button[data-action]');if(!button)return;
+  const id=button.dataset.id,action=button.dataset.action;
+  const s=getSchedules().find(x=>String(x.id)===id);if(!s)return;
+  if(action==='delete'){
+    if(!confirm(`「${s.title}」を削除する？`))return;
+    try{saveData(STORE.schedules,loadData(STORE.schedules).filter(x=>String(x.id)!==id));renderSchedules();}catch(e){alert('削除できませんでした。');}
+  }else if(action==='complete'){
+    setRecordSource(isRandom(s)?'RANDOM':'MY TIME');showPage('record');
+    $('recordScheduleSelect').value=id;fillSchedule(s);
   }
-
-  schedules.push(newSchedule);
-  saveData("yohakuSchedules",schedules);
-
-  pendingRandomSchedule=null;
-  scheduleForm.reset();
-  scheduleDate.value=todayString();
-  startTime.value="10:00";
-  endTime.value="11:00";
-  randomScheduleNotice.classList.add("hidden");
-  document.getElementById("cancelRandomScheduleButton").classList.add("hidden");
-  scheduleFormHeading.textContent="新しい予定";
-  renderSchedules();
-  alert("予定を登録したよ！");
-});
-function deleteSchedule(id) {
-  if(!confirm("この予定を削除する？")) return;
-  saveData("yohakuSchedules",loadData("yohakuSchedules").filter(s=>s.id!==id));
-  renderSchedules();
 }
-function completeSchedule(id) {
-  const s=loadData("yohakuSchedules").find(x=>x.id===id);
-  if(!s) return;
-  pendingScheduleId=id;
-  setRecordMode("schedule");
+$('scheduleList').addEventListener('click',handleScheduleClick);
+$('randomScheduleList').addEventListener('click',handleScheduleClick);
+function setRecordSource(source){
+  recordSource=source==='RANDOM'?'RANDOM':'MY TIME';
+  $('myTimeChoice').classList.toggle('selected',recordSource==='MY TIME');
+  $('randomChoice').classList.toggle('selected',recordSource==='RANDOM');
+  $('recordScheduleSelect').value='';
+  $('recordTitle').value='';$('recordDate').value=todayString();$('recordMemo').value='';
+  $('recordDuration').value='';$('recordMood').value='';
+  selectedPhoto=null;renderPhotoPreview();
   refreshScheduleChoices();
-  recordScheduleSelect.value=id;
-  fillSchedule(s);
-  showPage("record");
 }
-function setRecordMode(mode) {
-  recordMode=mode;
-  freeChoice.classList.toggle("selected",mode==="free");
-  scheduleChoice.classList.toggle("selected",mode==="schedule");
-  scheduleSelectGroup.classList.toggle("hidden",mode!=="schedule");
-  if(mode==="schedule") refreshScheduleChoices();
-  else {
-    pendingScheduleId=null;
-    pendingScheduleInfo=null;
+function refreshScheduleChoices(){
+  const s=getSchedules().filter(x=>isRandom(x)===(recordSource==='RANDOM'));
+  const select=$('recordScheduleSelect'),current=select.value;
+  select.innerHTML='<option value="">予定を選んでください</option>'+s.map(x=>`<option value="${escapeHTML(x.id)}">${escapeHTML(formatDate(x.date))}：${escapeHTML(x.title)}</option>`).join('');
+  if(s.some(x=>String(x.id)===current))select.value=current;
+  $('recordScheduleHelp').textContent=s.length?`${recordSource}に登録した予定から選んでね。`:`${recordSource}の予定はまだありません。Discoverから予定を登録してね。`;
+}
+function fillSchedule(s){
+  $('recordTitle').value=s.title||'';$('recordDate').value=s.date||todayString();$('recordMemo').value=s.memo||'';
+  // 予定登録時刻を目安として所要時間に変換する（後から自由に変更可）。
+  const start=s.start?.split(':').map(Number),end=s.end?.split(':').map(Number);
+  if(start?.length===2&&end?.length===2){
+    const min=end[0]*60+end[1]-start[0]*60-start[1];
+    $('recordDuration').value=min<15?'15分未満':min<=30?'15〜30分':min<=60?'30〜60分':min<=120?'1〜2時間':'半日以上';
   }
 }
-function refreshScheduleChoices() {
-  const schedules=loadData("yohakuSchedules");
-  const current=recordScheduleSelect.value;
-  recordScheduleSelect.innerHTML='<option value="">予定を選んでください</option>'+schedules.map(s=>
-    `<option value="${escapeHTML(s.id)}">${escapeHTML(formatDate(s.date))}：${escapeHTML(s.title)}</option>`).join("");
-  if(current && schedules.some(s=>s.id===current)) recordScheduleSelect.value=current;
-}
-function fillSchedule(s) {
-  if(!s) return;
-  recordTitle.value=s.title||"";
-  recordDate.value=s.date||todayString();
-  recordMemo.value=s.memo||"";
-  pendingScheduleId=s.id;
-  pendingScheduleInfo={
-    source:s.source || "MY TIME",
-    category:s.category || "",
-    activityType:s.activityType || ""
-  };
-}
-recordScheduleSelect.addEventListener("change",()=>{
-  const s=loadData("yohakuSchedules").find(x=>x.id===recordScheduleSelect.value);
-  if(s) fillSchedule(s);
-  else {
-    pendingScheduleId=null;
-    pendingScheduleInfo=null;
-  }
+$('recordScheduleSelect').addEventListener('change',e=>{
+  const s=getSchedules().find(x=>String(x.id)===e.target.value);
+  if(s)fillSchedule(s);else{$('recordTitle').value='';$('recordMemo').value='';$('recordDate').value=todayString();}
 });
-
-function openPhotoDB() {
-  if(!("indexedDB" in window)) return Promise.reject(new Error("このブラウザでは写真保存に対応していません。"));
-  if(!dbPromise) dbPromise=new Promise((resolve,reject)=>{
-    const req=indexedDB.open("YOHakuPhotos",1);
-    req.onupgradeneeded=()=>{
-      const db=req.result;
-      if(!db.objectStoreNames.contains("photos")) db.createObjectStore("photos",{keyPath:"id"});
-    };
-    req.onsuccess=()=>resolve(req.result);
-    req.onerror=()=>reject(req.error);
-  });
+/* 写真は従来と同じ IndexedDB に保存する。 */
+function openPhotoDB(){
+  if(!('indexedDB' in window))return Promise.reject(new Error('このブラウザは写真保存に対応していません。'));
+  if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
+    const req=indexedDB.open('YOHakuPhotos',1);
+    req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('photos'))db.createObjectStore('photos',{keyPath:'id'});};
+    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+  }).catch(e=>{dbPromise=null;throw e;});
   return dbPromise;
 }
-async function putPhoto(id,blob) {
-  const db=await openPhotoDB();
-  return new Promise((resolve,reject)=>{
-    const tx=db.transaction("photos","readwrite");
-    tx.objectStore("photos").put({id,blob});
-    tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error);
-  });
+async function putPhoto(id,blob){const db=await openPhotoDB();return new Promise((resolve,reject)=>{
+  const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put({id,blob});
+  tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+});}
+async function getPhoto(id){const db=await openPhotoDB();return new Promise((resolve,reject)=>{
+  const req=db.transaction('photos','readonly').objectStore('photos').get(id);
+  req.onsuccess=()=>resolve(req.result?.blob||null);req.onerror=()=>reject(req.error);
+});}
+async function deletePhoto(id){if(!id)return;const db=await openPhotoDB();return new Promise((resolve,reject)=>{
+  const tx=db.transaction('photos','readwrite');tx.objectStore('photos').delete(id);
+  tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+});}
+function compressImage(file){return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+    const scale=Math.min(1,1280/Math.max(img.width,img.height));
+    const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    canvas.toBlob(blob=>{URL.revokeObjectURL(url);blob?resolve(blob):reject(new Error('写真を圧縮できませんでした。'));},'image/jpeg',.75);
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('写真を読み込めませんでした。'));};img.src=url;
+});}
+function renderPhotoPreview(){
+  if(photoPreviewUrl)URL.revokeObjectURL(photoPreviewUrl);photoPreviewUrl=null;
+  const container=$('photoPreview');container.innerHTML='';
+  $('photoAddLabel').classList.toggle('hidden',!!selectedPhoto);
+  if(!selectedPhoto)return;
+  photoPreviewUrl=URL.createObjectURL(selectedPhoto.blob);
+  const box=document.createElement('div');box.className='photo-box';
+  const img=document.createElement('img');img.src=photoPreviewUrl;img.alt='添付写真';
+  const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','写真を削除');
+  remove.onclick=()=>{selectedPhoto=null;renderPhotoPreview();};box.append(img,remove);container.appendChild(box);
 }
-async function getPhoto(id) {
-  const db=await openPhotoDB();
-  return new Promise((resolve,reject)=>{
-    const req=db.transaction("photos","readonly").objectStore("photos").get(id);
-    req.onsuccess=()=>resolve(req.result?.blob||null);
-    req.onerror=()=>reject(req.error);
-  });
-}
-async function deletePhoto(id) {
-  if(!id) return;
-  const db=await openPhotoDB();
-  return new Promise((resolve,reject)=>{
-    const tx=db.transaction("photos","readwrite");
-    tx.objectStore("photos").delete(id);
-    tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error);
-  });
-}
-function compressImage(file) {
-  return new Promise((resolve,reject)=>{
-    const url=URL.createObjectURL(file),img=new Image();
-    img.onload=()=>{
-      const max=1280,scale=Math.min(1,max/Math.max(img.width,img.height));
-      const canvas=document.createElement("canvas");
-      canvas.width=Math.round(img.width*scale);
-      canvas.height=Math.round(img.height*scale);
-      const ctx=canvas.getContext("2d");
-      ctx.drawImage(img,0,0,canvas.width,canvas.height);
-      canvas.toBlob(blob=>{
-        URL.revokeObjectURL(url);
-        if(blob) resolve(blob); else reject(new Error("写真を圧縮できませんでした。"));
-      },"image/jpeg",0.75);
-    };
-    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("写真を読み込めませんでした。"));};
-    img.src=url;
-  });
-}
-photoInput.addEventListener("change",async()=>{
-  const file=photoInput.files?.[0];
-  photoInput.value="";
-  if(!file || !file.type.startsWith("image/")) {
-    if(file) alert("写真などの画像ファイルを選んでね。");
-    return;
-  }
-  try {
-    const blob=await compressImage(file);
-    selectedPhoto={id:"photo_"+Date.now()+"_"+Math.random().toString(36).slice(2),blob};
-    renderPhotoPreview();
-  } catch(e) { alert(e.message); }
+$('photoInput').addEventListener('change',async e=>{
+  const file=e.target.files?.[0];e.target.value='';if(!file)return;
+  if(!file.type.startsWith('image/')){alert('画像ファイルを選んでね。');return;}
+  try{selectedPhoto={id:uid('photo'),blob:await compressImage(file)};renderPhotoPreview();}catch(err){alert(err.message);}
 });
-function renderPhotoPreview() {
-  if(previewUrl) URL.revokeObjectURL(previewUrl);
-  previewUrl=null;
-  photoPreview.innerHTML="";
-  if(selectedPhoto) {
-    previewUrl=URL.createObjectURL(selectedPhoto.blob);
-    const box=document.createElement("div");
-    box.className="photo-box";
-    const img=document.createElement("img");
-    img.src=previewUrl; img.alt="添付写真";
-    const remove=document.createElement("button");
-    remove.type="button"; remove.textContent="×";
-    remove.setAttribute("aria-label","写真を削除");
-    remove.onclick=()=>{
-      selectedPhoto=null;
-      renderPhotoPreview();
-    };
-    box.append(img,remove);
-    photoPreview.appendChild(box);
-    photoAddLabel.classList.add("hidden");
-  } else {
-    photoAddLabel.classList.remove("hidden");
-  }
-}
-recordForm.addEventListener("submit",async e=>{
+$('recordForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const btn=recordForm.querySelector('button[type="submit"]');
-  btn.disabled=true; btn.textContent="保存中…";
-  let photoSaved=false;
-  try {
-    const recordId="record_"+Date.now();
+  const selectedId=$('recordScheduleSelect').value;
+  const schedule=getSchedules().find(s=>String(s.id)===selectedId&&isRandom(s)===(recordSource==='RANDOM'));
+  if(!schedule){alert('まず登録済みの予定を選んでね。');return;}
+  const button=e.target.querySelector('button[type="submit"]');button.disabled=true;button.textContent='保存中…';
+  let createdPhotoId=null;
+  try{
     const photoIds=[];
-    if(selectedPhoto) {
-      await putPhoto(selectedPhoto.id,selectedPhoto.blob);
-      photoSaved=true;
-      photoIds.push(selectedPhoto.id);
-    }
-    const records=loadData("yohakuRecords");
-    const sourceInfo=pendingScheduleInfo || {source:"自由記録",category:"",activityType:""};
-    records.push({
-      id:recordId,title:recordTitle.value.trim(),date:recordDate.value,
-      duration:recordDuration.value,mood:recordMood.value,
-      memo:recordMemo.value.trim(),photoIds,
-      source:sourceInfo.source,
-      sourceCategory:sourceInfo.category,
-      sourceType:sourceInfo.activityType
-    });
-    saveData("yohakuRecords",records);
-    if(pendingScheduleId) {
-      saveData("yohakuSchedules",loadData("yohakuSchedules").filter(s=>s.id!==pendingScheduleId));
-    }
-    pendingScheduleId=null;
-    pendingScheduleInfo=null;
-    selectedPhoto=null;
-    recordForm.reset(); recordDate.value=todayString();
-    setRecordMode("free"); renderPhotoPreview();
-    alert("体験を記録したよ！");
-    showPage("reflect");
-  } catch(err) {
-    alert("保存できませんでした。ブラウザの保存容量や設定を確認してね。");
-    if(photoSaved && selectedPhoto) {
-      try { await deletePhoto(selectedPhoto.id); } catch(e) {}
-    }
-  } finally {
-    btn.disabled=false; btn.textContent="記録を保存する";
-  }
+    if(selectedPhoto){await putPhoto(selectedPhoto.id,selectedPhoto.blob);createdPhotoId=selectedPhoto.id;photoIds.push(createdPhotoId);}
+    const records=loadData(STORE.records);
+    records.push({id:uid('record'),title:$('recordTitle').value.trim(),date:$('recordDate').value,
+      duration:$('recordDuration').value,mood:$('recordMood').value,memo:$('recordMemo').value.trim(),photoIds,
+      source:recordSource,sourceCategory:schedule.category||'',sourceType:schedule.activityType||''});
+    if(!records.at(-1).title)throw new Error('体験の内容を入力してね。');
+    saveData(STORE.records,records);
+    // 記録が保存された後で、実施済みの予定を削除する。
+    try{saveData(STORE.schedules,loadData(STORE.schedules).filter(s=>String(s.id)!==selectedId));}
+    catch(err){console.warn('記録保存後、予定の削除に失敗しました',err);}
+    selectedPhoto=null;renderPhotoPreview();e.target.reset();$('recordDate').value=todayString();
+    refreshScheduleChoices();alert('体験を記録したよ！');showPage('reflect');
+  }catch(err){
+    console.error(err);alert(err.message||'記録を保存できませんでした。');
+    if(createdPhotoId&&!loadData(STORE.records).some(r=>r.photoIds?.includes(createdPhotoId))){try{await deletePhoto(createdPhotoId);}catch(_) {}}
+  }finally{button.disabled=false;button.textContent='記録を保存する';}
 });
-
-function loadRecordsWithIds() {
-  const records=loadData("yohakuRecords");
-  let changed=false;
-  const used=new Set();
-  records.forEach((r,i)=>{
-    if(!r.id || used.has(String(r.id))) {
-      r.id="legacy_"+Date.now()+"_"+i+"_"+Math.random().toString(36).slice(2,7);
-      changed=true;
-    }
-    used.add(String(r.id));
-  });
-  if(changed) saveData("yohakuRecords",records);
+/* Reflect: 月単位の件数・気分と、記録一覧。ジャンル集計・最近の気づきは表示しない。 */
+function loadRecordsWithIds(){
+  const records=loadData(STORE.records),used=new Set();let changed=false;
+  for(const r of records){
+    if(!r.id||used.has(String(r.id))){r.id=uid('legacy');changed=true;}used.add(String(r.id));
+  }
+  if(changed){try{saveData(STORE.records,records);}catch(e){console.warn(e);}}
   return records;
 }
-function monthKey(date) { return date ? date.slice(0,7) : "日付未設定"; }
-function monthLabel(key) {
-  if(key==="日付未設定") return key;
-  const [y,m]=key.split("-");
-  return `${y}年${Number(m)}月`;
-}
-async function firstPhotoUrl(record) {
-  if(!record.photoIds?.length) return null;
-  try {
-    const blob=await getPhoto(record.photoIds[0]);
-    return blob?URL.createObjectURL(blob):null;
-  } catch(e) { return null; }
-}
-async function renderRecords() {
-  const all=loadRecordsWithIds().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-  recordDetail.classList.add("hidden");
-  recordDetail.innerHTML="";
-  if(!all.length) {
-    recordList.className="empty";
-    recordList.innerHTML="まだ記録はありません。<br>体験を残してみよう。";
-    return;
-  }
-  const groups={};
-  all.forEach(r=>{
-    const key=monthKey(r.date);
-    if(!groups[key]) groups[key]=[];
-    groups[key].push(r);
+function renderReflectSummary(records){
+  const months=[...new Set(records.map(r=>monthKey(r.date)))].sort((a,b)=>b.localeCompare(a));
+  if(!months.includes(reflectMonth))reflectMonth=months[0]||'';
+  if(!records.length){$('reflectOverview').innerHTML='<h2>月の振り返り</h2><p class="muted">体験を記録すると、ここに件数と気分の傾向が表示されます。</p>';return;}
+  const group=records.filter(r=>monthKey(r.date)===reflectMonth);
+  const moodCounts=MOODS.map(m=>[m,group.filter(r=>r.mood===m).length]).filter(x=>x[1]);
+  const max=Math.max(1,...moodCounts.map(x=>x[1]));
+  $('reflectOverview').innerHTML=`
+    <h2>月の振り返り</h2>
+    <div class="form-group" style="margin:12px 0"><label for="reflectMonthPicker">振り返る月</label>
+      <select id="reflectMonthPicker">${months.map(m=>`<option value="${escapeHTML(m)}" ${m===reflectMonth?'selected':''}>${escapeHTML(monthLabel(m))}</option>`).join('')}</select>
+    </div>
+    <div class="reflect-stats">
+      <div class="reflect-stat"><strong>${group.length}</strong><small>記録した体験</small></div>
+      <div class="reflect-stat"><strong>${group.filter(r=>r.photoIds?.length).length}</strong><small>写真のある記録</small></div>
+    </div>
+    <div class="mood-heading">気分の傾向</div>
+    ${moodCounts.length?moodCounts.map(([m,n])=>`<div class="mood-row"><span>${escapeHTML(m)}</span><div class="mood-track"><div class="mood-fill" style="width:${n/max*100}%"></div></div><span>${n}</span></div>`).join(''):'<p class="muted">気分を選んで記録すると、1件から反映されます。</p>'}`;
+  $('reflectMonthPicker').addEventListener('change',e=>{
+    reflectMonth=e.target.value;renderReflectSummary(records);
+    document.querySelectorAll('#recordList .month-group').forEach(el=>el.open=el.dataset.month===reflectMonth);
   });
+}
+function clearRecordThumbUrls(){for(const u of recordThumbUrls)URL.revokeObjectURL(u);recordThumbUrls=[];}
+async function renderRecords(){
+  const token=++recordRenderToken;
+  clearRecordThumbUrls();closeRecordDetail();
+  const all=loadRecordsWithIds().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  renderReflectSummary(all);
+  if(!all.length){$('recordList').className='empty';$('recordList').innerHTML='まだ記録はありません。<br>Discoverで予定を立てて、体験を残してみよう。';return;}
+  const groups={};for(const r of all){const key=monthKey(r.date);(groups[key]??=[]).push(r);}
   const keys=Object.keys(groups).sort((a,b)=>b.localeCompare(a));
-  recordList.className="";
-  recordList.innerHTML=keys.map((key,index)=>`
-    <details class="month-group" ${index===0?"open":""}>
-      <summary class="month-summary">
-        ${escapeHTML(monthLabel(key))}
-        <span class="month-count">${groups[key].length}件</span>
-      </summary>
-      <div class="month-records">
-        ${groups[key].map(r=>`
-          <div class="record-row" onclick="openRecordDetail('${escapeHTML(r.id)}')">
-            <div class="record-placeholder" id="thumb_${escapeHTML(r.id)}">${r.photoIds?.length?"▧":"○"}</div>
-            <div class="record-info">
-              <strong>${escapeHTML(r.title)}</strong>
-              <small>${escapeHTML(formatDate(r.date))}${r.mood?" ・ "+escapeHTML(r.mood):""}</small>
-            </div>
-            <div class="record-arrow">›</div>
-          </div>`).join("")}
-      </div>
-    </details>`).join("");
-  for(const r of all) {
-    const url=await firstPhotoUrl(r);
-    const holder=document.getElementById("thumb_"+r.id);
-    if(url && holder) {
-      const img=document.createElement("img");
-      img.className="record-thumb"; img.src=url; img.alt="記録写真";
-      holder.replaceWith(img);
-    }
+  $('recordList').className='';
+  $('recordList').innerHTML=keys.map(key=>`
+    <details class="month-group" data-month="${escapeHTML(key)}" ${key===reflectMonth?'open':''}>
+      <summary class="month-summary">${escapeHTML(monthLabel(key))}<span class="month-count">${groups[key].length}件</span></summary>
+      <div class="month-records">${groups[key].map(r=>`
+        <div class="record-row" data-record-id="${escapeHTML(r.id)}">
+          <div class="no-image" id="thumb_${escapeHTML(r.id)}">No image</div>
+          <div class="record-info"><strong>${escapeHTML(r.title)}</strong><small>${escapeHTML(formatDate(r.date))}${r.mood?' ・ '+escapeHTML(r.mood):''}</small></div>
+          <div class="record-arrow">›</div>
+        </div>`).join('')}</div>
+    </details>`).join('');
+  for(const r of all){
+    if(token!==recordRenderToken)return;
+    if(!r.photoIds?.length)continue;
+    let blob=null;try{blob=await getPhoto(r.photoIds[0]);}catch(e){}
+    if(token!==recordRenderToken)return;
+    const holder=$('thumb_'+r.id);if(!blob||!holder)continue;
+    const url=URL.createObjectURL(blob);recordThumbUrls.push(url);
+    const img=document.createElement('img');img.className='record-thumb';img.src=url;img.alt='記録写真';holder.replaceWith(img);
   }
 }
-
-async function openRecordDetail(id) {
-  cancelRecordEdit();
+$('recordList').addEventListener('click',e=>{
+  const item=e.target.closest('[data-record-id]');if(item)openRecordDetail(item.dataset.recordId);
+});
+function closeRecordDetail(){clearRecordEditState();$('recordDetail').classList.add('hidden');$('recordDetail').innerHTML='';}
+async function openRecordDetail(id){
   const r=loadRecordsWithIds().find(x=>String(x.id)===String(id));
-  if(!r) {
-    alert("この記録を見つけられませんでした。Reflectを再読み込みしてね。");
-    return;
-  }
-  recordDetail.classList.remove("hidden");
-  recordDetail.innerHTML=`
-    <button class="back" onclick="closeRecordDetail()">‹ 記録一覧に戻る</button>
+  if(!r){alert('記録が見つかりませんでした。');return;}
+  closeRecordDetail();
+  const detail=$('recordDetail');detail.classList.remove('hidden');
+  detail.innerHTML=`
+    <button class="back" type="button" data-detail-action="close">‹ 記録一覧に戻る</button>
     <div class="schedule-date">${escapeHTML(formatDate(r.date))}</div>
     <h2 style="margin-top:8px">${escapeHTML(r.title)}</h2>
-    ${r.source?`<div class="schedule-source">きっかけ：${escapeHTML(r.source)}${r.sourceType?" ・ "+escapeHTML(r.sourceType):""}</div>`:""}
-    ${r.sourceCategory?`<div class="detail-text" style="margin-top:6px;color:#858477">${escapeHTML(r.sourceCategory)}</div>`:""}
+    ${r.source?`<div class="schedule-source">きっかけ：${escapeHTML(r.source)}${r.sourceType?' ・ '+escapeHTML(r.sourceType):''}</div>`:''}
+    ${r.sourceCategory?`<div class="detail-text" style="margin-top:6px;color:#858477">${escapeHTML(r.sourceCategory)}</div>`:''}
     <div id="detailPhoto"></div>
-    ${r.duration?`<div class="detail-label">所要時間</div><div class="detail-text">${escapeHTML(r.duration)}</div>`:""}
-    ${r.mood?`<div class="detail-label">気分</div><div class="detail-text">${escapeHTML(r.mood)}</div>`:""}
-    ${r.memo?`<div class="detail-label">感想・気づき</div><div class="detail-text">${escapeHTML(r.memo)}</div>`:""}
-    <button class="edit-record" onclick="startRecordEdit('${escapeHTML(r.id)}')">この記事を編集</button>
-    <button class="delete-record" onclick="deleteRecord('${escapeHTML(r.id)}')">この記事を削除</button>
-  `;
-  if(r.photoIds?.length) {
-    try {
-      const blob=await getPhoto(r.photoIds[0]);
-      if(blob) {
-        const img=document.createElement("img");
-        img.className="detail-photo";
-        img.src=URL.createObjectURL(blob);
-        img.alt="体験の写真";
-        detailPhoto.appendChild(img);
-      }
-    } catch(e) {}
+    ${r.duration?`<div class="detail-label">所要時間</div><div class="detail-text">${escapeHTML(r.duration)}</div>`:''}
+    ${r.mood?`<div class="detail-label">気分</div><div class="detail-text">${escapeHTML(r.mood)}</div>`:''}
+    ${r.memo?`<div class="detail-label">感想・気づき</div><div class="detail-text">${escapeHTML(r.memo)}</div>`:''}
+    <button class="edit-record" type="button" data-detail-action="edit" data-id="${escapeHTML(r.id)}">この記事を編集</button>
+    <button class="delete-record" type="button" data-detail-action="delete" data-id="${escapeHTML(r.id)}">この記事を削除</button>`;
+  if(r.photoIds?.length){
+    try{const blob=await getPhoto(r.photoIds[0]);if(blob&&$('detailPhoto')){
+      const img=document.createElement('img');const url=URL.createObjectURL(blob);
+      img.className='detail-photo';img.src=url;img.alt='体験の写真';img.onload=()=>URL.revokeObjectURL(url);
+      $('detailPhoto').appendChild(img);
+    }}catch(e){}
   }
-  recordDetail.scrollIntoView({behavior:"smooth",block:"start"});
+  detail.scrollIntoView({behavior:'smooth',block:'start'});
 }
-
-async function startRecordEdit(id) {
-  const r=loadRecordsWithIds().find(x=>String(x.id)===String(id));
-  if(!r) {
-    alert("編集する記録が見つかりませんでした。");
-    return;
-  }
-
-  editingRecordId=String(r.id);
-  editOriginalPhotoId=r.photoIds?.[0] || null;
-  editSelectedPhoto=null;
-
-  if(editPreviewUrl) URL.revokeObjectURL(editPreviewUrl);
-  editPreviewUrl=null;
-
-  recordDetail.innerHTML=`
-    <button class="back" onclick="openRecordDetail('${escapeHTML(r.id)}')">‹ 詳細に戻る</button>
+$('recordDetail').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-detail-action]');if(!b)return;
+  const action=b.dataset.detailAction;
+  if(action==='close')closeRecordDetail();
+  else if(action==='edit')startRecordEdit(b.dataset.id);
+  else if(action==='delete')deleteRecord(b.dataset.id);
+  else if(action==='back')openRecordDetail(b.dataset.id);
+  else if(action==='cancel')openRecordDetail(b.dataset.id);
+  else if(action==='remove-photo'){editSelectedPhoto=null;renderEditPhotoPreview();}
+});
+function clearRecordEditState(){
+  if(editPreviewUrl)URL.revokeObjectURL(editPreviewUrl);editPreviewUrl=null;
+  editingRecordId=null;editSelectedPhoto=null;editOriginalPhotoId=null;
+}
+async function startRecordEdit(id){
+  const r=loadRecordsWithIds().find(x=>String(x.id)===String(id));if(!r)return;
+  clearRecordEditState();editingRecordId=String(r.id);editOriginalPhotoId=r.photoIds?.[0]||null;
+  const selectOptions=(choices,current)=>`<option value="">選択しない</option>`+choices.map(v=>`<option value="${escapeHTML(v)}" ${v===current?'selected':''}>${escapeHTML(v)}</option>`).join('');
+  $('recordDetail').innerHTML=`
+    <button class="back" type="button" data-detail-action="back" data-id="${escapeHTML(r.id)}">‹ 詳細に戻る</button>
     <h2 style="margin-top:15px">この記事を編集</h2>
     <form id="reflectEditForm">
-      <div class="form-group">
-        <label for="editRecordTitle">体験の内容</label>
-        <input id="editRecordTitle" value="${escapeHTML(r.title)}" required>
-      </div>
-      <div class="form-group">
-        <label for="editRecordDate">日付</label>
-        <input id="editRecordDate" type="date" value="${escapeHTML(r.date||"")}" required>
-      </div>
-      <div class="form-group">
-        <label for="editRecordDuration">所要時間</label>
-        <select id="editRecordDuration">
-          <option value="">選択しない</option>
-          ${["15分未満","15〜30分","30〜60分","1〜2時間","半日以上"].map(v=>`<option ${r.duration===v?"selected":""}>${v}</option>`).join("")}
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="editRecordMood">どんな気分だった？</label>
-        <select id="editRecordMood">
-          <option value="">選択しない</option>
-          ${["とても心地よい","心地よい","どちらでもない","心地悪い","とても心地悪い"].map(v=>`<option ${r.mood===v?"selected":""}>${v}</option>`).join("")}
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="editRecordMemo">感想・気づき</label>
-        <textarea id="editRecordMemo">${escapeHTML(r.memo||"")}</textarea>
-      </div>
-      <div class="form-group">
-        <label>写真（任意・1枚）</label>
-        <div class="schedule-detail">写真を変更したり、削除したりできます。</div>
-        <div id="editPhotoPreview" class="photo-preview"></div>
-        <label class="photo-add" for="editPhotoInput" id="editPhotoAddLabel">＋ 写真を追加する</label>
-        <input id="editPhotoInput" type="file" accept="image/*" hidden>
-      </div>
-      <div class="edit-actions">
-        <button class="primary" type="submit">変更を保存する</button>
-        <button class="secondary" type="button" onclick="openRecordDetail('${escapeHTML(r.id)}')">キャンセル</button>
-      </div>
-    </form>
-  `;
-
-  if(editOriginalPhotoId) {
-    try {
-      const blob=await getPhoto(editOriginalPhotoId);
-      if(blob && editingRecordId===String(r.id)) {
-        editSelectedPhoto={id:editOriginalPhotoId,blob};
-      }
-    } catch(e) {}
+      <div class="form-group"><label for="editRecordTitle">体験の内容</label><input id="editRecordTitle" value="${escapeHTML(r.title)}" required></div>
+      <div class="form-group"><label for="editRecordDate">日付</label><input id="editRecordDate" type="date" value="${escapeHTML(r.date||'')}" required></div>
+      <div class="form-group"><label for="editRecordDuration">所要時間</label><select id="editRecordDuration">${selectOptions(DURATIONS,r.duration)}</select></div>
+      <div class="form-group"><label for="editRecordMood">どんな気分だった？</label><select id="editRecordMood">${selectOptions(MOODS,r.mood)}</select></div>
+      <div class="form-group"><label for="editRecordMemo">感想・気づき</label><textarea id="editRecordMemo">${escapeHTML(r.memo||'')}</textarea></div>
+      <div class="form-group"><label>写真（任意・1枚）</label><div class="schedule-detail">写真を変更したり削除したりできます。</div><div id="editPhotoPreview" class="photo-preview"></div><label class="photo-add" for="editPhotoInput" id="editPhotoAddLabel">＋ 写真を追加する</label><input id="editPhotoInput" type="file" accept="image/*" hidden></div>
+      <button class="primary" type="submit">変更を保存する</button>
+      <button class="secondary" type="button" data-detail-action="cancel" data-id="${escapeHTML(r.id)}">キャンセル</button>
+    </form>`;
+  if(editOriginalPhotoId){
+    try{const blob=await getPhoto(editOriginalPhotoId);if(blob&&editingRecordId===String(r.id))editSelectedPhoto={id:editOriginalPhotoId,blob};}catch(e){}
   }
-
   renderEditPhotoPreview();
-
-  document.getElementById("editPhotoInput").addEventListener("change",async event=>{
-    const file=event.target.files?.[0];
-    event.target.value="";
-    if(!file || !file.type.startsWith("image/")) {
-      if(file) alert("写真などの画像ファイルを選んでね。");
-      return;
-    }
-    try {
-      const blob=await compressImage(file);
-      editSelectedPhoto={
-        id:"photo_"+Date.now()+"_"+Math.random().toString(36).slice(2),
-        blob
-      };
-      renderEditPhotoPreview();
-    } catch(e) {
-      alert(e.message);
-    }
+  $('editPhotoInput').addEventListener('change',async e=>{
+    const file=e.target.files?.[0];e.target.value='';if(!file)return;
+    if(!file.type.startsWith('image/')){alert('画像ファイルを選んでね。');return;}
+    try{const blob=await compressImage(file);if(editingRecordId===String(r.id)){editSelectedPhoto={id:uid('photo'),blob};renderEditPhotoPreview();}}
+    catch(err){alert(err.message);}
   });
-
-  document.getElementById("reflectEditForm").addEventListener("submit",saveRecordEdit);
-  recordDetail.scrollIntoView({behavior:"smooth",block:"start"});
+  $('reflectEditForm').addEventListener('submit',saveRecordEdit);
+  $('recordDetail').scrollIntoView({behavior:'smooth',block:'start'});
 }
-
-function renderEditPhotoPreview() {
-  const preview=document.getElementById("editPhotoPreview");
-  const addLabel=document.getElementById("editPhotoAddLabel");
-  if(!preview || !addLabel) return;
-
-  if(editPreviewUrl) URL.revokeObjectURL(editPreviewUrl);
-  editPreviewUrl=null;
-  preview.innerHTML="";
-
-  if(editSelectedPhoto) {
-    editPreviewUrl=URL.createObjectURL(editSelectedPhoto.blob);
-    const box=document.createElement("div");
-    box.className="photo-box";
-
-    const img=document.createElement("img");
-    img.src=editPreviewUrl;
-    img.alt="編集する写真";
-
-    const remove=document.createElement("button");
-    remove.type="button";
-    remove.textContent="×";
-    remove.setAttribute("aria-label","写真を削除");
-    remove.onclick=()=>{
-      editSelectedPhoto=null;
-      renderEditPhotoPreview();
-    };
-
-    box.append(img,remove);
-    preview.appendChild(box);
-    addLabel.classList.add("hidden");
-  } else {
-    addLabel.classList.remove("hidden");
+function renderEditPhotoPreview(){
+  const container=$('editPhotoPreview'),addLabel=$('editPhotoAddLabel');if(!container||!addLabel)return;
+  if(editPreviewUrl)URL.revokeObjectURL(editPreviewUrl);editPreviewUrl=null;container.innerHTML='';
+  addLabel.classList.toggle('hidden',!!editSelectedPhoto);if(!editSelectedPhoto)return;
+  editPreviewUrl=URL.createObjectURL(editSelectedPhoto.blob);
+  const box=document.createElement('div');box.className='photo-box';
+  const img=document.createElement('img');img.src=editPreviewUrl;img.alt='編集中の写真';
+  const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.dataset.detailAction='remove-photo';remove.setAttribute('aria-label','写真を削除');
+  box.append(img,remove);container.appendChild(box);
+}
+async function saveRecordEdit(e){
+  e.preventDefault();const btn=e.target.querySelector('[type="submit"]');btn.disabled=true;btn.textContent='保存中…';
+  let createdPhotoId=null;
+  try{
+    const records=loadRecordsWithIds(),index=records.findIndex(r=>String(r.id)===editingRecordId);
+    if(index<0)throw new Error('編集する記録が見つかりません。');
+    const oldRecord=records[index],oldPhoto=oldRecord.photoIds?.[0]||null;
+    const newPhoto=editSelectedPhoto?.id||null;
+    if(editSelectedPhoto&&newPhoto!==oldPhoto){await putPhoto(newPhoto,editSelectedPhoto.blob);createdPhotoId=newPhoto;}
+    records[index]={...oldRecord,title:$('editRecordTitle').value.trim(),date:$('editRecordDate').value,
+      duration:$('editRecordDuration').value,mood:$('editRecordMood').value,memo:$('editRecordMemo').value.trim(),photoIds:newPhoto?[newPhoto]:[]};
+    if(!records[index].title)throw new Error('体験の内容を入力してね。');
+    saveData(STORE.records,records);
+    if(oldPhoto&&oldPhoto!==newPhoto){try{await deletePhoto(oldPhoto);}catch(err){console.warn('古い写真を削除できませんでした',err);}}
+    const id=oldRecord.id;clearRecordEditState();await renderRecords();await openRecordDetail(id);alert('記録を更新しました！');
+  }catch(err){console.error(err);alert(err.message||'変更を保存できませんでした。');
+    if(createdPhotoId&&!loadData(STORE.records).some(r=>r.photoIds?.includes(createdPhotoId))){try{await deletePhoto(createdPhotoId);}catch(_) {}}
+    btn.disabled=false;btn.textContent='変更を保存する';
   }
 }
-
-async function saveRecordEdit(event) {
-  event.preventDefault();
-
-  const form=document.getElementById("reflectEditForm");
-  const button=form.querySelector('button[type="submit"]');
-  button.disabled=true;
-  button.textContent="保存中…";
-
-  try {
-    const records=loadRecordsWithIds();
-    const index=records.findIndex(r=>String(r.id)===editingRecordId);
-    if(index<0) throw new Error("編集する記録が見つかりません。");
-
-    const oldRecord=records[index];
-    const oldPhotoId=oldRecord.photoIds?.[0] || null;
-    let newPhotoIds=[];
-
-    if(editSelectedPhoto) {
-      await putPhoto(editSelectedPhoto.id,editSelectedPhoto.blob);
-      newPhotoIds=[editSelectedPhoto.id];
-    }
-
-    records[index]={
-      ...oldRecord,
-      id:oldRecord.id,
-      title:document.getElementById("editRecordTitle").value.trim(),
-      date:document.getElementById("editRecordDate").value,
-      duration:document.getElementById("editRecordDuration").value,
-      mood:document.getElementById("editRecordMood").value,
-      memo:document.getElementById("editRecordMemo").value.trim(),
-      photoIds:newPhotoIds
-    };
-
-    saveData("yohakuRecords",records);
-
-    if(oldPhotoId && oldPhotoId!==newPhotoIds[0]) {
-      try { await deletePhoto(oldPhotoId); }
-      catch(e) { console.warn("古い写真の削除に失敗しました",e); }
-    }
-
-    const savedId=oldRecord.id;
-    clearRecordEditState();
+async function deleteRecord(id){
+  const records=loadRecordsWithIds(),r=records.find(x=>String(x.id)===String(id));if(!r)return;
+  if(!confirm(`「${r.title}」を削除しますか？\nこの操作は取り消せません。`))return;
+  try{
+    saveData(STORE.records,records.filter(x=>String(x.id)!==String(id)));
+    for(const photoId of r.photoIds||[]){try{await deletePhoto(photoId);}catch(e){console.warn(e);}}
     await renderRecords();
-    await openRecordDetail(savedId);
-    alert("記録を更新しました！");
-  } catch(error) {
-    console.error(error);
-    alert("変更を保存できませんでした。\nもう一度試してね。");
-    button.disabled=false;
-    button.textContent="変更を保存する";
-  }
+  }catch(err){console.error(err);alert('削除できませんでした。');}
 }
-
-function clearRecordEditState() {
-  if(editPreviewUrl) URL.revokeObjectURL(editPreviewUrl);
-  editPreviewUrl=null;
-  editingRecordId=null;
-  editSelectedPhoto=null;
-  editOriginalPhotoId=null;
+/* My Page */
+function renderSettings(){
+  const s=loadSettings();
+  document.querySelectorAll('input[name="interest"]').forEach(input=>input.checked=s.interests.includes(input.value));
+  $('settingPrefecture').value=s.prefecture;$('settingCity').value=s.city;$('settingsStatus').textContent='';
 }
-function cancelRecordEdit() {
-  clearRecordEditState();
+function saveSettings(){
+  const settings={interests:[...document.querySelectorAll('input[name="interest"]:checked')].map(el=>el.value),
+    prefecture:$('settingPrefecture').value.trim(),city:$('settingCity').value.trim()};
+  try{localStorage.setItem(STORE.settings,JSON.stringify(settings));$('settingsStatus').textContent='設定を保存しました。';
+    resetRandomHistory();changeRandom();renderLocalPreview();}
+  catch(e){$('settingsStatus').textContent='保存できませんでした。';}
 }
-
-async function deleteRecord(id) {
-  const records=loadRecordsWithIds();
-  const target=records.find(r=>String(r.id)===String(id));
-  if(!target) {
-    alert("この記録はすでに削除されているようです。");
-    await renderRecords();
-    return;
-  }
-  if(!confirm(`「${target.title}」を削除しますか？\nこの操作は取り消せません。`)) return;
-
-  try {
-    const remaining=records.filter(r=>String(r.id)!==String(id));
-    saveData("yohakuRecords",remaining);
-
-    if(target.photoIds?.length) {
-      for(const photoId of target.photoIds) {
-        try { await deletePhoto(photoId); }
-        catch(e) { console.warn("写真の削除に失敗しました",e); }
-      }
-    }
-
-    closeRecordDetail();
-    await renderRecords();
-  } catch(e) {
-    alert("削除できませんでした。もう一度試してね。");
-  }
+/* 従来のフォーマット1の JSON バックアップと互換。 */
+function formatBackupDate(value){
+  if(!value)return '未作成';const d=new Date(value);if(Number.isNaN(d.getTime()))return '未作成';
+  return `${d.getFullYear()}年${String(d.getMonth()+1).padStart(2,'0')}月${String(d.getDate()).padStart(2,'0')}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 }
-function closeRecordDetail() {
-  cancelRecordEdit();
-  recordDetail.classList.add("hidden");
-  recordDetail.innerHTML="";
-}
-
-/* My Page設定 */
-function loadSettings() {
-  try {
-    const settings=JSON.parse(localStorage.getItem(SETTINGS_KEY));
-    if(!settings || typeof settings!=="object") {
-      return {interests:[],prefecture:"",city:""};
-    }
-    return {
-      interests:Array.isArray(settings.interests)?settings.interests:[],
-      prefecture:typeof settings.prefecture==="string"?settings.prefecture:"",
-      city:typeof settings.city==="string"?settings.city:""
-    };
-  } catch(e) {
-    return {interests:[],prefecture:"",city:""};
-  }
-}
-
-function renderSettings() {
-  const settings=loadSettings();
-
-  document.querySelectorAll('input[name="interest"]').forEach(input=>{
-    input.checked=settings.interests.includes(input.value);
-  });
-
-  settingPrefecture.value=settings.prefecture;
-  settingCity.value=settings.city;
-  settingsStatus.textContent="";
-}
-
-function saveSettings() {
-  const interests=Array.from(
-    document.querySelectorAll('input[name="interest"]:checked')
-  ).map(input=>input.value);
-
-  const settings={
-    interests,
-    prefecture:settingPrefecture.value.trim(),
-    city:settingCity.value.trim()
-  };
-
-  try {
-    localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
-    settingsStatus.textContent="設定を保存しました。";
-    resetRandomHistory();
-    changeRandom();
-    renderLocalPreview();
-  } catch(e) {
-    settingsStatus.textContent="保存できませんでした。";
-    alert("設定を保存できませんでした。ブラウザの設定を確認してください。");
-  }
-}
-
-/* バックアップ・復元機能 */
-function formatBackupDate(value) {
-  if(!value) return "未作成";
-  const d=new Date(value);
-  if(Number.isNaN(d.getTime())) return "未作成";
-  const y=d.getFullYear();
-  const m=String(d.getMonth()+1).padStart(2,"0");
-  const day=String(d.getDate()).padStart(2,"0");
-  const h=String(d.getHours()).padStart(2,"0");
-  const min=String(d.getMinutes()).padStart(2,"0");
-  return `${y}年${m}月${day}日 ${h}:${min}`;
-}
-
-function renderLastBackupDate() {
-  const element=document.getElementById("lastBackupDate");
-  if(!element) return;
-  const last=localStorage.getItem(LAST_BACKUP_KEY);
-  element.textContent=formatBackupDate(last);
-}
-
-async function getAllPhotosForBackup() {
-  const db=await openPhotoDB();
-  return new Promise((resolve,reject)=>{
-    const tx=db.transaction("photos","readonly");
-    const request=tx.objectStore("photos").getAll();
-    request.onsuccess=()=>resolve(request.result||[]);
-    request.onerror=()=>reject(request.error);
-  });
-}
-
-function blobToDataURL(blob) {
-  return new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-    reader.onload=()=>resolve(reader.result);
-    reader.onerror=()=>reject(reader.error);
-    reader.readAsDataURL(blob);
-  });
-}
-
-function dataURLToBlob(dataURL) {
-  const parts=dataURL.split(",");
-  if(parts.length!==2 || !parts[0].startsWith("data:image/")) {
-    throw new Error("写真データの形式が正しくありません。");
-  }
-  const mime=(parts[0].match(/data:(.*?);base64/)||[])[1];
-  if(!mime || !mime.startsWith("image/")) {
-    throw new Error("写真データの形式が正しくありません。");
-  }
-  const binary=atob(parts[1]);
-  const bytes=new Uint8Array(binary.length);
-  for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+function renderLastBackupDate(){$('lastBackupDate').textContent=formatBackupDate(localStorage.getItem(STORE.backup));}
+async function getAllPhotosForBackup(){const db=await openPhotoDB();return new Promise((resolve,reject)=>{
+  const req=db.transaction('photos','readonly').objectStore('photos').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);
+});}
+function blobToDataURL(blob){return new Promise((resolve,reject)=>{
+  const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);
+});}
+function dataURLToBlob(dataURL){
+  const parts=dataURL.split(',');if(parts.length!==2||!parts[0].startsWith('data:image/'))throw new Error('写真データの形式が正しくありません。');
+  const mime=(parts[0].match(/data:(.*?);base64/)||[])[1];if(!mime||!mime.startsWith('image/'))throw new Error('写真データの形式が正しくありません。');
+  const binary=atob(parts[1]),bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
   return new Blob([bytes],{type:mime});
 }
-
-async function clearAllPhotos() {
-  const db=await openPhotoDB();
-  return new Promise((resolve,reject)=>{
-    const tx=db.transaction("photos","readwrite");
-    tx.objectStore("photos").clear();
-    tx.oncomplete=()=>resolve();
-    tx.onerror=()=>reject(tx.error);
-    tx.onabort=()=>reject(tx.error||new Error("写真データを初期化できませんでした。"));
-  });
-}
-
-async function createBackup() {
-  try {
-    const records=loadData("yohakuRecords");
-    const schedules=loadData("yohakuSchedules");
-    const settings=loadSettings();
-    const storedPhotos=await getAllPhotosForBackup();
-
+async function clearAllPhotos(){const db=await openPhotoDB();return new Promise((resolve,reject)=>{
+  const tx=db.transaction('photos','readwrite');tx.objectStore('photos').clear();tx.oncomplete=()=>resolve();
+  tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+});}
+async function createBackup(){
+  try{
     const photos=[];
-    for(const item of storedPhotos) {
-      if(item.blob) {
-        photos.push({
-          id:item.id,
-          data:await blobToDataURL(item.blob)
-        });
-      }
-    }
-
+    for(const item of await getAllPhotosForBackup())if(item.blob)photos.push({id:item.id,data:await blobToDataURL(item.blob)});
     const createdAt=new Date().toISOString();
-    const backup={
-      app:"YOHaku",
-      formatVersion:1,
-      createdAt,
-      records,
-      schedules,
-      settings,
-      photos
-    };
-
-    const json=JSON.stringify(backup);
-    const blob=new Blob([json],{type:"application/json"});
-    const url=URL.createObjectURL(blob);
-    const link=document.createElement("a");
-    const date=createdAt.slice(0,10);
-
-    link.href=url;
-    link.download=`YOHaku_backup_${date}.json`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    setTimeout(()=>URL.revokeObjectURL(url),10000);
-
-    localStorage.setItem(LAST_BACKUP_KEY,createdAt);
-    renderLastBackupDate();
-
-    alert("バックアップファイルを作成しました。\n「ファイル」アプリなどで保存先を確認してください。");
-  } catch(error) {
-    console.error(error);
-    alert("バックアップを作成できませんでした。\n保存容量やブラウザの設定を確認してください。");
-  }
+    const backup={app:'YOHaku',formatVersion:1,createdAt,records:loadData(STORE.records),
+      schedules:loadData(STORE.schedules),settings:loadSettings(),photos};
+    const blob=new Blob([JSON.stringify(backup)],{type:'application/json'}),url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='YOHaku_backup_'+createdAt.slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+    localStorage.setItem(STORE.backup,createdAt);renderLastBackupDate();
+    alert('バックアップファイルを作成しました。\n「ファイル」アプリなどで保存先を確認してね。');
+  }catch(err){console.error(err);alert('バックアップを作成できませんでした。');}
 }
-
-async function restoreBackup(event) {
-  const file=event.target.files?.[0];
-  if(!file) return;
-
-  try {
-    if(file.size>100*1024*1024) {
-      throw new Error("ファイルサイズが100MBを超えています。");
-    }
-
+async function restoreBackup(e){
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+    if(file.size>100*1024*1024)throw new Error('ファイルサイズが100MBを超えています。');
     const backup=JSON.parse(await file.text());
-
-    if(backup.app!=="YOHaku" || backup.formatVersion!==1) {
-      throw new Error("YOHakuの対応バックアップファイルではありません。");
-    }
-    if(!Array.isArray(backup.records) ||
-       !Array.isArray(backup.schedules) ||
-       !Array.isArray(backup.photos)) {
-      throw new Error("バックアップファイルの内容が正しくありません。");
-    }
-
-    const restoredPhotos=backup.photos.map(photo=>{
-      if(!photo || typeof photo.id!=="string" ||
-         typeof photo.data!=="string") {
-        throw new Error("写真データの内容が正しくありません。");
-      }
-      return {
-        id:photo.id,
-        blob:dataURLToBlob(photo.data)
-      };
+    if(backup.app!=='YOHaku'||backup.formatVersion!==1||!Array.isArray(backup.records)||!Array.isArray(backup.schedules)||!Array.isArray(backup.photos))throw new Error('対応していないバックアップです。');
+    const photos=backup.photos.map(item=>{
+      if(!item||typeof item.id!=='string'||typeof item.data!=='string')throw new Error('写真データの形式が正しくありません。');
+      return {id:item.id,blob:dataURLToBlob(item.data)};
     });
-
-    const restoredSettings=backup.settings && typeof backup.settings==="object"
-      ? {
-          interests:Array.isArray(backup.settings.interests)?backup.settings.interests:[],
-          prefecture:typeof backup.settings.prefecture==="string"?backup.settings.prefecture:"",
-          city:typeof backup.settings.city==="string"?backup.settings.city:""
+    const s=backup.settings||{};
+    const settings={interests:Array.isArray(s.interests)?s.interests:[],prefecture:typeof s.prefecture==='string'?s.prefecture:'',city:typeof s.city==='string'?s.city:''};
+    if(!confirm('現在の記録・予定・写真・設定をバックアップの内容に置き換えます。\nこの操作は取り消せません。\n\n復元しますか？'))return;
+    // 保存の前に容量を確かめ、途中失敗時にも可能な限り復元前データを保護する。
+    const originalRecords=localStorage.getItem(STORE.records),originalSchedules=localStorage.getItem(STORE.schedules),originalSettings=localStorage.getItem(STORE.settings);
+    const originalPhotos=await getAllPhotosForBackup();
+    try{
+      await clearAllPhotos();for(const p of photos)await putPhoto(p.id,p.blob);
+      saveData(STORE.records,backup.records);saveData(STORE.schedules,backup.schedules);
+      localStorage.setItem(STORE.settings,JSON.stringify(settings));
+    }catch(error){
+      console.error('復元失敗。元のデータを復旧します。',error);
+      try{
+        await clearAllPhotos();for(const p of originalPhotos)if(p.blob)await putPhoto(p.id,p.blob);
+        for(const [key,value] of [[STORE.records,originalRecords],[STORE.schedules,originalSchedules],[STORE.settings,originalSettings]]){
+          if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);
         }
-      : {interests:[],prefecture:"",city:""};
-
-    const confirmed=confirm(
-      "バックアップから復元します。\n\n"+
-      "現在の記録・予定・写真・設定は、バックアップの内容に置き換わります。\n"+
-      "この操作は取り消せません。\n\n"+
-      "復元してよろしいですか？"
-    );
-    if(!confirmed) return;
-
-    await clearAllPhotos();
-    for(const photo of restoredPhotos) {
-      await putPhoto(photo.id,photo.blob);
+      }catch(recoveryError){console.error('元データの復旧に失敗',recoveryError);}
+      throw error;
     }
-
-    saveData("yohakuRecords",backup.records);
-    saveData("yohakuSchedules",backup.schedules);
-    localStorage.setItem(SETTINGS_KEY,JSON.stringify(restoredSettings));
-
-    if(backup.createdAt && !Number.isNaN(new Date(backup.createdAt).getTime())) {
-      localStorage.setItem(LAST_BACKUP_KEY,backup.createdAt);
-    } else {
-      localStorage.removeItem(LAST_BACKUP_KEY);
-    }
-
-    renderLastBackupDate();
-    renderSettings();
-    resetRandomHistory();
-    changeRandom();
-    renderLocalPreview();
-    alert("バックアップを復元しました。");
-    showPage("mypage");
-  } catch(error) {
-    console.error(error);
-    alert("復元できませんでした。\n"+error.message);
-  } finally {
-    event.target.value="";
-  }
+    if(backup.createdAt&&!Number.isNaN(new Date(backup.createdAt).getTime()))localStorage.setItem(STORE.backup,backup.createdAt);
+    else localStorage.removeItem(STORE.backup);
+    renderLastBackupDate();renderSettings();resetRandomHistory();changeRandom();renderLocalPreview();renderSchedules();
+    alert('バックアップを復元しました。');showPage('mypage');
+  }catch(err){console.error(err);alert('復元できませんでした。\n'+err.message);}
+  finally{e.target.value='';}
 }
-
-restoreInput.addEventListener("change",restoreBackup);
-
-scheduleDate.value=todayString();
-recordDate.value=todayString();
-renderSchedules();
-renderPhotoPreview();
-renderLastBackupDate();
-renderSettings();
-changeRandom();
-renderLocalPreview();
-
-
-/* YOHaku Reflect enhancement: insert before closing script tag */
-(function installReflectUpgrade(){
-  const style=document.createElement('style');
-  style.textContent=`
-    .reflect-overview{margin-bottom:15px}
-    .reflect-overview h2{font-size:16px;margin:0 0 6px}
-    .reflect-caption{font-size:12px;color:#858477;line-height:1.7;margin:0 0 15px}
-    .reflect-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 18px}
-    .reflect-stat{background:var(--ivory);border-radius:12px;padding:14px 12px}
-    .reflect-stat strong{display:block;font-size:24px;color:var(--sage);line-height:1.3}
-    .reflect-stat span{font-size:11px;color:#858477}
-    .reflect-section-title{font-size:13px;font-weight:650;margin:18px 0 9px}
-    .reflect-bar-row{display:grid;grid-template-columns:minmax(0,100px) minmax(0,1fr) 24px;gap:9px;align-items:center;margin:10px 0;font-size:11px}
-    .reflect-bar-label{overflow-wrap:anywhere;line-height:1.4}
-    .reflect-bar-track{height:9px;border-radius:10px;background:#F0EDE7;overflow:hidden}
-    .reflect-bar-fill{height:100%;background:var(--sage);border-radius:10px}
-    .reflect-bar-number{text-align:right;color:#858477}
-    .reflect-muted{font-size:12px;color:#858477;line-height:1.7}
-    .reflect-month-select{width:100%;font-size:14px;padding:11px 12px;border:1px solid #e5dfd4;border-radius:10px;background:#FCFBF8;color:var(--charcoal)}
-    .reflect-note{background:var(--ivory);border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.7;margin-top:14px}
-    .reflect-note strong{display:block;font-size:11px;color:var(--sage);margin-bottom:4px}
-    .reflect-record-heading{font-size:16px;margin:0 0 8px}
-  `;
-  document.head.appendChild(style);
-  const reflect=document.getElementById('reflect');
-  const listCard=document.getElementById('recordList')?.parentElement;
-  if(!reflect||!listCard) return;
-  const summary=document.createElement('div');
-  summary.className='card reflect-overview';
-  summary.id='reflectOverview';
-  listCard.before(summary);
-  const listHeading=document.createElement('h2');
-  listHeading.className='reflect-record-heading';
-  listHeading.textContent='体験の記録';
-  listCard.prepend(listHeading);
-  const moodOrder=['とても心地よい','心地よい','どちらでもない','心地悪い','とても心地悪い'];
-  const escape=escapeHTML;
-  let selectedMonth='';
-  let renderSequence=0;
-  function barRows(items){
-    if(!items.length) return '<div class="reflect-muted">まだ集計できる記録はありません。</div>';
-    const max=Math.max(...items.map(x=>x[1]),1);
-    return items.map(([name,count])=>`<div class="reflect-bar-row"><span class="reflect-bar-label">${escape(name)}</span><div class="reflect-bar-track"><div class="reflect-bar-fill" style="width:${Math.max(5,count/max*100)}%"></div></div><span class="reflect-bar-number">${count}</span></div>`).join('');
-  }
-  function drawOverview(records){
-    const months=[...new Set(records.map(r=>monthKey(r.date)))].sort((a,b)=>b.localeCompare(a));
-    if(!months.includes(selectedMonth)) selectedMonth=months[0]||'';
-    if(!records.length){
-      summary.innerHTML='<h2>今月の振り返り</h2><p class="reflect-caption">体験を記録すると、ここに日々の発見が集まります。</p><div class="reflect-stats"><div class="reflect-stat"><strong>0</strong><span>記録した体験</span></div><div class="reflect-stat"><strong>0</strong><span>写真のある記録</span></div></div>';
-      return;
-    }
-    const chosen=records.filter(r=>monthKey(r.date)===selectedMonth);
-    const photoCount=chosen.filter(r=>Array.isArray(r.photoIds)&&r.photoIds.length>0).length;
-    const moodCounts=new Map();
-    const categoryCounts=new Map();
-    for(const r of chosen){
-      if(r.mood) moodCounts.set(r.mood,(moodCounts.get(r.mood)||0)+1);
-      if(r.sourceCategory) categoryCounts.set(r.sourceCategory,(categoryCounts.get(r.sourceCategory)||0)+1);
-    }
-    const moods=[...moodCounts].sort((a,b)=>{
-      const ai=moodOrder.indexOf(a[0]),bi=moodOrder.indexOf(b[0]);
-      return (ai<0?999:ai)-(bi<0?999:bi);
-    });
-    const categories=[...categoryCounts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ja'));
-    const note=chosen.filter(r=>r.memo&&r.memo.trim()).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
-    summary.innerHTML=`
-      <h2>月の振り返り</h2>
-      <p class="reflect-caption">記録した体験から、日常の小さな変化を見つけよう。</p>
-      <label class="setting-label" for="reflectMonthPicker" style="margin:0 0 7px">振り返る月</label>
-      <select class="reflect-month-select" id="reflectMonthPicker">${months.map(m=>`<option value="${escape(m)}" ${m===selectedMonth?'selected':''}>${escape(monthLabel(m))}</option>`).join('')}</select>
-      <div class="reflect-stats"><div class="reflect-stat"><strong>${chosen.length}</strong><span>記録した体験</span></div><div class="reflect-stat"><strong>${photoCount}</strong><span>写真のある記録</span></div></div>
-      <div class="reflect-section-title">気分の傾向</div>
-      ${barRows(moods)}
-      ${moods.length?'':'<p class="reflect-muted">気分を記録すると、ここに傾向が表示されます。</p>'}
-      <div class="reflect-section-title">体験したジャンル</div>
-      ${barRows(categories)}
-      ${categories.length?'':'<p class="reflect-muted">RANDOMから登録した体験など、ジャンル情報のある記録を集計します。</p>'}
-      ${note?`<div class="reflect-note"><strong>最近の気づき</strong>${escape(note.memo).replace(/\n/g,'<br>')}</div>`:''}
-    `;
-    document.getElementById('reflectMonthPicker').addEventListener('change',event=>{
-      selectedMonth=event.target.value;
-      drawOverview(records);
-      const target=[...document.querySelectorAll('.month-group')].find(el=>el.dataset.month===selectedMonth);
-      if(target){
-        document.querySelectorAll('.month-group').forEach(el=>el.open=el===target);
-      }
-    });
-  }
-  renderRecords=async function(){
-    const seq=++renderSequence;
-    const all=loadRecordsWithIds().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-    recordDetail.classList.add('hidden');
-    recordDetail.innerHTML='';
-    drawOverview(all);
-    if(!all.length){
-      recordList.className='empty';
-      recordList.innerHTML='まだ記録はありません。<br>体験を残してみよう。';
-      return;
-    }
-    const groups={};
-    all.forEach(r=>{const key=monthKey(r.date);(groups[key]??=[]).push(r)});
-    const keys=Object.keys(groups).sort((a,b)=>b.localeCompare(a));
-    recordList.className='';
-    recordList.innerHTML=keys.map(key=>`
-      <details class="month-group" data-month="${escape(key)}" ${key===selectedMonth?'open':''}>
-        <summary class="month-summary">${escape(monthLabel(key))}<span class="month-count">${groups[key].length}件</span></summary>
-        <div class="month-records">${groups[key].map(r=>`
-          <div class="record-row" onclick="openRecordDetail('${escape(r.id)}')">
-            <div class="record-placeholder" id="thumb_${escape(r.id)}">${r.photoIds?.length?'▧':'○'}</div>
-            <div class="record-info"><strong>${escape(r.title)}</strong><small>${escape(formatDate(r.date))}${r.mood?' ・ '+escape(r.mood):''}</small></div>
-            <div class="record-arrow">›</div>
-          </div>`).join('')}</div>
-      </details>`).join('');
-    for(const r of all){
-      if(seq!==renderSequence) return;
-      const url=await firstPhotoUrl(r);
-      if(seq!==renderSequence){if(url)URL.revokeObjectURL(url);return;}
-      const holder=document.getElementById('thumb_'+r.id);
-      if(url&&holder){
-        const img=document.createElement('img');
-        img.className='record-thumb';img.src=url;img.alt='記録写真';
-        img.onload=()=>URL.revokeObjectURL(url);
-        img.onerror=()=>URL.revokeObjectURL(url);
-        holder.replaceWith(img);
-      }else if(url)URL.revokeObjectURL(url);
-    }
-  };
-})();
-
-
+$('restoreInput').addEventListener('change',restoreBackup);
+/* 初期表示 */
+$('scheduleDate').value=todayString();$('randomPlanDate').value=todayString();
+$('randomStart').value='10:00';$('randomEnd').value='11:00';$('recordDate').value=todayString();
+renderSchedules();renderPhotoPreview();renderLastBackupDate();renderSettings();changeRandom();renderLocalPreview();refreshScheduleChoices();
 </script>
 </body>
 </html>
