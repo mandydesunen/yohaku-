@@ -107,6 +107,20 @@ button:disabled { cursor:default; opacity:.55; }
 .choice-row.three { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
 .choice-row.three .choice { font-size:11px; padding:12px 3px; }
 
+/* 予定一覧と編集 */
+.schedule-overview { display:flex; gap:8px; margin:4px 0 13px; }
+.schedule-overview span { flex:1; min-width:0; text-align:center; padding:10px 4px; background:#EDF1EA; border-radius:11px; color:var(--sage); font-size:11px; }
+.schedule-overview strong { display:block; font-size:18px; margin-bottom:3px; }
+.schedule-day { display:flex; align-items:center; gap:8px; margin:18px 0 8px; font-size:12px; font-weight:650; color:var(--charcoal); }
+.schedule-day::after { content:''; height:1px; flex:1; background:#e9e5dc; }
+.schedule-item { margin:8px 0 12px; }
+.schedule-item.is-past { opacity:.77; }
+.schedule-item .past-label { color:#a17d70; font-size:10px; margin-left:6px; }
+.schedule-actions { flex-wrap:wrap; }
+.schedule-actions button { min-width:25%; }
+.schedule-actions .edit { color:var(--sage); }
+.schedule-edit-source { background:#EDF1EA; border-radius:11px; padding:12px; font-size:13px; color:var(--sage); }
+
 @media(max-width:360px) { .interest-grid { grid-template-columns:1fr; } }
 </style>
 </head>
@@ -203,6 +217,30 @@ button:disabled { cursor:default; opacity:.55; }
     </form>
   </div>
   <div class="card"><h2>これからの予定</h2><div id="localScheduleList"></div></div>
+</section>
+
+
+<section id="editplan" class="page">
+  <button class="back" type="button" onclick="cancelScheduleEdit()">‹ 予定一覧に戻る</button>
+  <h1>予定を編集する</h1>
+  <div class="subtitle">日付や内容が変わっても、ここで調整できるよ。</div>
+  <div class="card">
+    <div class="schedule-edit-source" id="editScheduleSource"></div>
+    <form id="editScheduleForm">
+      <div class="form-group"><label for="editScheduleTitle">何をする？</label><input id="editScheduleTitle" required></div>
+      <div class="form-group"><label for="editScheduleDate">日付</label><input id="editScheduleDate" type="date" required></div>
+      <div class="form-group"><label>時間</label><div class="time-row">
+        <div><label for="editScheduleStart">開始</label><input id="editScheduleStart" type="time" required></div>
+        <div><label for="editScheduleEnd">終了</label><input id="editScheduleEnd" type="time" required></div>
+      </div></div>
+      <div class="form-group" id="editSchedulePlaceSelectGroup"><label for="editSchedulePlaceSelect">場所</label><select id="editSchedulePlaceSelect"><option>自宅</option><option>屋外</option><option>その他</option></select></div>
+      <div class="form-group hidden" id="editSchedulePlaceTextGroup"><label for="editSchedulePlaceText">イベントの場所（任意）</label><input id="editSchedulePlaceText" placeholder="例：市民会館"></div>
+      <div class="form-group hidden" id="editScheduleUrlGroup"><label for="editScheduleUrl">イベント情報のURL（任意）</label><input id="editScheduleUrl" type="url" inputmode="url" placeholder="https://..."></div>
+      <div class="form-group"><label for="editScheduleMemo">メモ（任意）</label><textarea id="editScheduleMemo"></textarea></div>
+      <button class="primary" type="submit">変更を保存する</button>
+      <button class="secondary" type="button" onclick="cancelScheduleEdit()">キャンセル</button>
+    </form>
+  </div>
 </section>
 
 <section id="record" class="page">
@@ -322,6 +360,7 @@ let recordSource='MY TIME',selectedPhoto=null,photoPreviewUrl=null;
 let editingRecordId=null,editSelectedPhoto=null,editOriginalPhotoId=null,editPreviewUrl=null;
 let dbPromise=null,recordRenderToken=0,reflectMonth='';
 let recordThumbUrls=[];
+let editingScheduleId=null,editingScheduleReturnPage='mytime';
 function uid(prefix){return prefix+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);}
 function todayString(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function loadData(key){try{const v=JSON.parse(localStorage.getItem(key));return Array.isArray(v)?v:[]}catch(e){return [];}}
@@ -461,27 +500,108 @@ $('localForm').addEventListener('submit',e=>{
 });
 function renderSchedules(){
   const schedules=getSchedules();
-  const html=schedules.length?schedules.map(s=>`
-    <div class="schedule-item">
-      <div class="schedule-date">${escapeHTML(formatDate(s.date))}　${escapeHTML(s.start||'')}〜${escapeHTML(s.end||'')}</div>
+  const today=todayString();
+  const upcoming=schedules.filter(s=>(s.date||'')>=today).length;
+  const counts={MYTIME:0,RANDOM:0,LOCAL:0};
+  schedules.forEach(s=>{const type=getSource(s);if(type==='MY TIME')counts.MYTIME++;else counts[type]++;});
+  const overview=schedules.length?`<div class="schedule-overview">
+    <span><strong>${schedules.length}</strong>登録中</span>
+    <span><strong>${upcoming}</strong>今日以降</span>
+    <span><strong>${schedules.length-upcoming}</strong>過去の予定</span>
+  </div>`:'';
+  let previousDate=null;
+  const items=schedules.map(s=>{
+    const date=s.date||'日付未設定';
+    const dayHeader=previousDate===date?'':`<div class="schedule-day">${escapeHTML(formatDate(s.date)||'日付未設定')}</div>`;
+    previousDate=date;
+    const past=s.date&&s.date<today;
+    return `${dayHeader}<div class="schedule-item${past?' is-past':''}">
+      <div class="schedule-date">${escapeHTML(s.start||'')}〜${escapeHTML(s.end||'')}${past?'<span class="past-label">過去の予定</span>':''}</div>
       <div class="schedule-title">${escapeHTML(s.title)}</div>
       <div class="schedule-detail">場所：${escapeHTML(s.place||'')}${s.memo?'\nメモ：'+escapeHTML(s.memo):''}</div>
       ${safeEventUrl(s.eventUrl)?`<a class="local-event-link" href="${escapeHTML(safeEventUrl(s.eventUrl))}" target="_blank" rel="noopener noreferrer">イベント情報を見る ↗</a>`:''}
       <div class="schedule-source">${getSource(s)}</div>
-      <div class="schedule-actions"><button type="button" data-action="complete" data-id="${escapeHTML(s.id)}">実施により記録</button><button type="button" class="delete" data-action="delete" data-id="${escapeHTML(s.id)}">実施せず・削除</button></div>
-    </div>`).join(''):'<div class="empty">まだ予定はありません。<br>自分のための時間をつくってみよう。</div>';
+      <div class="schedule-actions">
+        <button type="button" data-action="complete" data-id="${escapeHTML(s.id)}">実施により記録</button>
+        <button type="button" class="edit" data-action="edit" data-id="${escapeHTML(s.id)}">予定を編集</button>
+        <button type="button" class="delete" data-action="delete" data-id="${escapeHTML(s.id)}">実施せず・削除</button>
+      </div>
+    </div>`;
+  }).join('');
+  const html=schedules.length?overview+items:'<div class="empty">まだ予定はありません。<br>自分のための時間をつくってみよう。</div>';
   $('scheduleList').innerHTML=html;
   $('randomScheduleList').innerHTML=html;
   $('localScheduleList').innerHTML=html;
   renderLocalPreview();
-  // DiscoverのMY TIMEは予定内容ではなく、いつも入口のメッセージを表示する。
+  // DiscoverのMY TIMEカードは常に入口として表示する。
   $('myTimePreview').innerHTML='<small>これからの予定</small><strong>自分の時間をつくってみよう</strong><p>散歩、読書、何もしない時間も。</p>';
 }
+function startScheduleEdit(id){
+  const s=getSchedules().find(x=>String(x.id)===String(id));
+  if(!s){alert('予定が見つかりませんでした。');return;}
+  editingScheduleReturnPage=document.querySelector('.page.active')?.id||'mytime';
+  editingScheduleId=String(id);
+  const source=getSource(s);
+  $('editScheduleSource').textContent=source+'で登録した予定';
+  $('editScheduleTitle').value=s.title||'';
+  $('editScheduleDate').value=s.date||todayString();
+  $('editScheduleStart').value=s.start||'10:00';
+  $('editScheduleEnd').value=s.end||'11:00';
+  $('editSchedulePlaceSelectGroup').classList.toggle('hidden',source==='LOCAL');
+  $('editSchedulePlaceTextGroup').classList.toggle('hidden',source!=='LOCAL');
+  $('editScheduleUrlGroup').classList.toggle('hidden',source!=='LOCAL');
+  if(source==='LOCAL'){
+    $('editSchedulePlaceText').value=s.place==='未設定'?'':s.place||'';
+    $('editScheduleUrl').value=safeEventUrl(s.eventUrl);
+  }else{
+    const select=$('editSchedulePlaceSelect');
+    if(!Array.from(select.options).some(o=>o.value===s.place)){
+      const option=document.createElement('option');option.value=s.place||'その他';option.textContent=s.place||'その他';select.appendChild(option);
+    }
+    select.value=s.place||'その他';
+  }
+  $('editScheduleMemo').value=s.memo||'';
+  showPage('editplan');
+}
+function cancelScheduleEdit(){
+  editingScheduleId=null;
+  showPage(['mytime','randomplan','localplan'].includes(editingScheduleReturnPage)?editingScheduleReturnPage:'mytime');
+}
+$('editScheduleForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const id=editingScheduleId;
+  const schedules=loadData(STORE.schedules);
+  const index=schedules.findIndex(s=>String(s.id)===id);
+  if(index<0){alert('予定が見つかりませんでした。');return;}
+  const start=$('editScheduleStart').value,end=$('editScheduleEnd').value;
+  if(end<=start){alert('終了時刻は開始時刻より後に設定してね。');return;}
+  const old=schedules[index],source=getSource(old);
+  const eventUrl=source==='LOCAL' ? $('editScheduleUrl').value.trim() : '';
+  if(eventUrl&&!safeEventUrl(eventUrl)){
+    alert('イベントURLは https:// または http:// で入力してね。');return;
+  }
+  schedules[index]={...old,
+    title:$('editScheduleTitle').value.trim(),date:$('editScheduleDate').value,
+    start,end,
+    place:source==='LOCAL'?$('editSchedulePlaceText').value.trim()||'未設定':$('editSchedulePlaceSelect').value,
+    memo:$('editScheduleMemo').value.trim(),
+    ...(source==='LOCAL'?{eventUrl:safeEventUrl(eventUrl)}:{})
+  };
+  if(!schedules[index].title){alert('予定の内容を入力してね。');return;}
+  try{saveData(STORE.schedules,schedules);}catch(e){alert('変更を保存できませんでした。');return;}
+  editingScheduleId=null;
+  const returnPage=editingScheduleReturnPage;
+  showPage(returnPage);
+  renderSchedules();
+  alert('予定を更新したよ！');
+});
 function handleScheduleClick(event){
   const button=event.target.closest('button[data-action]');if(!button)return;
   const id=button.dataset.id,action=button.dataset.action;
   const s=getSchedules().find(x=>String(x.id)===id);if(!s)return;
-  if(action==='delete'){
+  if(action==='edit'){
+    startScheduleEdit(id);
+  }else if(action==='delete'){
     if(!confirm(`「${s.title}」を削除する？`))return;
     try{saveData(STORE.schedules,loadData(STORE.schedules).filter(x=>String(x.id)!==id));renderSchedules();}catch(e){alert('削除できませんでした。');}
   }else if(action==='complete'){
