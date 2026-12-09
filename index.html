@@ -99,6 +99,14 @@ nav button.active { color:var(--sage); font-weight:700; }
 .mood-track { background:#F0EDE7; height:9px; border-radius:9px; overflow:hidden; }
 .mood-fill { background:var(--sage); height:100%; border-radius:9px; }
 button:disabled { cursor:default; opacity:.55; }
+.local-links { display:grid; gap:9px; margin:13px 0; }
+.local-search-link { display:block; text-decoration:none; text-align:center; padding:12px 10px; border:1px solid var(--beige); border-radius:11px; color:var(--sage); background:#FCFBF8; font-size:13px; font-weight:600; }
+.local-info { font-size:12px; line-height:1.8; color:#858477; margin:10px 0; }
+.local-event-link { display:inline-block; font-size:12px; color:var(--sage); margin-top:7px; overflow-wrap:anywhere; }
+.local-region { background:var(--ivory); border-radius:12px; padding:13px; font-size:13px; line-height:1.7; }
+.choice-row.three { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.choice-row.three .choice { font-size:11px; padding:12px 3px; }
+
 @media(max-width:360px) { .interest-grid { grid-template-columns:1fr; } }
 </style>
 </head>
@@ -168,15 +176,45 @@ button:disabled { cursor:default; opacity:.55; }
   <div class="card"><h2>これからの予定</h2><div id="randomScheduleList"></div></div>
 </section>
 
+<section id="localplan" class="page">
+  <button class="back" type="button" onclick="showPage('discover')">‹ Discoverに戻る</button>
+  <h1>LOCAL</h1><div class="subtitle">街のイベントから、新しい体験を見つけよう。</div>
+  <div class="card">
+    <h2>イベントを探す</h2>
+    <div id="localRegionLabel" class="local-region"></div>
+    <p class="local-info">地域に合わせてイベント情報を探せます。内容や開催日は、リンク先の主催者情報で確認してね。</p>
+    <div id="localSearchLinks" class="local-links"></div>
+    <button class="action" type="button" onclick="showPage('mypage')">地域の設定を変更する　›</button>
+  </div>
+  <div class="card">
+    <h2>見つけたイベントを予定にする</h2>
+    <p class="description">気になるイベントが見つかったら、必要な情報だけ登録しよう。</p>
+    <form id="localForm">
+      <div class="form-group"><label for="localPlanTitle">イベント名</label><input id="localPlanTitle" placeholder="例：近くの美術館で企画展を見る" required></div>
+      <div class="form-group"><label for="localPlanDate">開催日・参加日</label><input id="localPlanDate" type="date" required></div>
+      <div class="form-group"><label>時間</label><div class="time-row">
+        <div><label for="localStart">開始</label><input id="localStart" type="time" value="10:00" required></div>
+        <div><label for="localEnd">終了</label><input id="localEnd" type="time" value="11:00" required></div>
+      </div></div>
+      <div class="form-group"><label for="localPlace">場所（任意）</label><input id="localPlace" placeholder="例：○○市民会館"></div>
+      <div class="form-group"><label for="localEventUrl">イベント情報のURL（任意）</label><input id="localEventUrl" type="url" inputmode="url" placeholder="https://..."></div>
+      <div class="form-group"><label for="localMemo">メモ（任意）</label><textarea id="localMemo" placeholder="予約の有無、集合場所など"></textarea></div>
+      <button class="primary" type="submit">LOCALの予定を登録する</button>
+    </form>
+  </div>
+  <div class="card"><h2>これからの予定</h2><div id="localScheduleList"></div></div>
+</section>
+
 <section id="record" class="page">
   <h1>Record</h1><div class="subtitle">予定した時間を、体験の記録に。</div>
   <div class="card">
     <form id="recordForm">
       <div class="form-group">
         <label>どの予定を記録する？</label>
-        <div class="choice-row">
-          <button type="button" class="choice selected" id="myTimeChoice" onclick="setRecordSource('MY TIME')">MY TIMEの予定</button>
-          <button type="button" class="choice" id="randomChoice" onclick="setRecordSource('RANDOM')">RANDOMの予定</button>
+        <div class="choice-row three">
+          <button type="button" class="choice selected" id="myTimeChoice" onclick="setRecordSource('MY TIME')">MY TIME</button>
+          <button type="button" class="choice" id="randomChoice" onclick="setRecordSource('RANDOM')">RANDOM</button>
+          <button type="button" class="choice" id="localChoice" onclick="setRecordSource('LOCAL')">LOCAL</button>
         </div>
       </div>
       <div class="form-group">
@@ -293,12 +331,19 @@ function formatDate(date){if(!date)return '';const d=new Date(date+'T00:00:00');
 function monthKey(date){return date?date.slice(0,7):'日付未設定';}
 function monthLabel(key){if(key==='日付未設定')return key;const [y,m]=key.split('-');return `${y}年${Number(m)}月`;}
 function getSchedules(){return loadData(STORE.schedules).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));}
-function isRandom(s){return s.source==='RANDOM';}
+function getSource(s){return s.source==='RANDOM'?'RANDOM':s.source==='LOCAL'?'LOCAL':'MY TIME';}
+function isRandom(s){return getSource(s)==='RANDOM';}
+function safeEventUrl(value){
+  if(!value)return '';
+  try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:'';}
+  catch(e){return '';}
+}
 function showPage(id){
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
   if(id==='discover')renderLocalPreview();
-  if(id==='mytime'||id==='randomplan')renderSchedules();
+  if(id==='mytime'||id==='randomplan'||id==='localplan')renderSchedules();
+  if(id==='localplan')renderLocalPage();
   if(id==='record')refreshScheduleChoices();
   if(id==='reflect')renderRecords();
   if(id==='mypage'){renderSettings();renderLastBackupDate();}
@@ -352,16 +397,29 @@ function scheduleRandomActivity(){
   showPage('randomplan');
 }
 function renderLocalPreview(){
-  const s=loadSettings(),region=[s.prefecture,s.city].filter(Boolean).join(' ');
+  const settings=loadSettings(),region=[settings.prefecture,settings.city].filter(Boolean).join(' ');
+  const num=getSchedules().filter(s=>getSource(s)==='LOCAL').length;
   if(!region){
-    $('localPreview').innerHTML='<small>地域のイベント</small><strong>地域を設定してみよう</strong><p>My Pageで地域を登録すると、近くのイベントを検索できます。</p>';
-    $('localAction').innerHTML='<button class="action" type="button" onclick="showPage(\'mypage\')">地域を設定する　›</button>';
-    return;
+    $('localPreview').innerHTML='<small>地域のイベント</small><strong>地域を設定してみよう</strong><p>My Pageで地域を設定すると、地域のイベントを探せます。</p>';
+  }else{
+    $('localPreview').innerHTML=`<small>登録した地域</small><strong>${escapeHTML(region)}</strong><p>街のイベントを探そう。${num?`LOCALの予定：${num}件`:'気になる催しを見つけてみよう。'}</p>`;
   }
-  $('localPreview').innerHTML=`<small>登録した地域</small><strong>${escapeHTML(region)}</strong><p>最新の開催情報を検索できます。検索結果から開催日や場所を確認してね。</p>`;
-  const url='https://www.google.com/search?q='+encodeURIComponent(region+' イベント 今週末');
-  $('localAction').innerHTML=`<a class="action" href="${url}" target="_blank" rel="noopener noreferrer">近くのイベントを探す　↗</a>`;
+  $('localAction').innerHTML='<button class="action" type="button" onclick="showPage(\'localplan\')">イベントを探す・予定を登録する　›</button>';
 }
+function renderLocalPage(){
+  const settings=loadSettings();
+  const region=[settings.prefecture,settings.city].filter(Boolean).join(' ');
+  $('localRegionLabel').textContent=region?'設定中の地域：'+region:'地域が未設定です。My Pageで設定すると、近くのイベントを検索しやすくなります。';
+  const query=(region||'近くの地域')+' イベント 開催日 週末';
+  const links=[{label:'地域のイベントを検索する',url:'https://www.google.com/search?q='+encodeURIComponent(query)}];
+  if(settings.prefecture.includes('愛知') || settings.city.includes('名古屋')){
+    links.push({label:'名古屋市公式 イベントカレンダー',url:'https://www.city.nagoya.jp/event_calendar.html'});
+    links.push({label:'愛知県公式観光 イベント検索',url:'https://www.aichinow.pref.aichi.jp/events'});
+    links.push({label:'名古屋コンシェルジュ イベント',url:'https://www.nagoya-info.jp/event/'});
+  }
+  $('localSearchLinks').innerHTML=links.map(l=>`<a class="local-search-link" href="${escapeHTML(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(l.label)} ↗</a>`).join('');
+}
+
 function createSchedule(form,source){
   const prefix=source==='RANDOM'?'random':'mytime';
   const val=name=>$(prefix+name).value;
@@ -387,6 +445,20 @@ function createSchedule(form,source){
 }
 $('scheduleForm').addEventListener('submit',e=>{e.preventDefault();createSchedule(e.target,'MY TIME');});
 $('randomForm').addEventListener('submit',e=>{e.preventDefault();createSchedule(e.target,'RANDOM');});
+$('localForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const start=$('localStart').value,end=$('localEnd').value,url=$('localEventUrl').value.trim();
+  if(end<=start){alert('終了時刻は開始時刻より後に設定してね。');return;}
+  if(url&&!safeEventUrl(url)){alert('イベントのURLは https:// または http:// から入力してね。');return;}
+  const schedule={id:uid('schedule'),title:$('localPlanTitle').value.trim(),date:$('localPlanDate').value,
+    start,end,place:$('localPlace').value.trim()||'未設定',memo:$('localMemo').value.trim(),
+    eventUrl:safeEventUrl(url),source:'LOCAL'};
+  if(!schedule.title){alert('イベント名を入力してね。');return;}
+  try{saveData(STORE.schedules,[...loadData(STORE.schedules),schedule]);}
+  catch(error){alert('予定を保存できませんでした。');return;}
+  e.target.reset();$('localPlanDate').value=todayString();$('localStart').value='10:00';$('localEnd').value='11:00';
+  renderSchedules();renderLocalPreview();alert('LOCALの予定を登録したよ！');
+});
 function renderSchedules(){
   const schedules=getSchedules();
   const html=schedules.length?schedules.map(s=>`
@@ -394,11 +466,14 @@ function renderSchedules(){
       <div class="schedule-date">${escapeHTML(formatDate(s.date))}　${escapeHTML(s.start||'')}〜${escapeHTML(s.end||'')}</div>
       <div class="schedule-title">${escapeHTML(s.title)}</div>
       <div class="schedule-detail">場所：${escapeHTML(s.place||'')}${s.memo?'\nメモ：'+escapeHTML(s.memo):''}</div>
-      <div class="schedule-source">${isRandom(s)?'RANDOM':'MY TIME'}</div>
+      ${safeEventUrl(s.eventUrl)?`<a class="local-event-link" href="${escapeHTML(safeEventUrl(s.eventUrl))}" target="_blank" rel="noopener noreferrer">イベント情報を見る ↗</a>`:''}
+      <div class="schedule-source">${getSource(s)}</div>
       <div class="schedule-actions"><button type="button" data-action="complete" data-id="${escapeHTML(s.id)}">実施により記録</button><button type="button" class="delete" data-action="delete" data-id="${escapeHTML(s.id)}">実施せず・削除</button></div>
     </div>`).join(''):'<div class="empty">まだ予定はありません。<br>自分のための時間をつくってみよう。</div>';
   $('scheduleList').innerHTML=html;
   $('randomScheduleList').innerHTML=html;
+  $('localScheduleList').innerHTML=html;
+  renderLocalPreview();
   // DiscoverのMY TIMEは予定内容ではなく、いつも入口のメッセージを表示する。
   $('myTimePreview').innerHTML='<small>これからの予定</small><strong>自分の時間をつくってみよう</strong><p>散歩、読書、何もしない時間も。</p>';
 }
@@ -410,16 +485,18 @@ function handleScheduleClick(event){
     if(!confirm(`「${s.title}」を削除する？`))return;
     try{saveData(STORE.schedules,loadData(STORE.schedules).filter(x=>String(x.id)!==id));renderSchedules();}catch(e){alert('削除できませんでした。');}
   }else if(action==='complete'){
-    setRecordSource(isRandom(s)?'RANDOM':'MY TIME');showPage('record');
+    setRecordSource(getSource(s));showPage('record');
     $('recordScheduleSelect').value=id;fillSchedule(s);
   }
 }
 $('scheduleList').addEventListener('click',handleScheduleClick);
 $('randomScheduleList').addEventListener('click',handleScheduleClick);
+$('localScheduleList').addEventListener('click',handleScheduleClick);
 function setRecordSource(source){
-  recordSource=source==='RANDOM'?'RANDOM':'MY TIME';
+  recordSource=['RANDOM','LOCAL'].includes(source)?source:'MY TIME';
   $('myTimeChoice').classList.toggle('selected',recordSource==='MY TIME');
   $('randomChoice').classList.toggle('selected',recordSource==='RANDOM');
+  $('localChoice').classList.toggle('selected',recordSource==='LOCAL');
   $('recordScheduleSelect').value='';
   $('recordTitle').value='';$('recordDate').value=todayString();$('recordMemo').value='';
   $('recordDuration').value='';$('recordMood').value='';
@@ -427,7 +504,7 @@ function setRecordSource(source){
   refreshScheduleChoices();
 }
 function refreshScheduleChoices(){
-  const s=getSchedules().filter(x=>isRandom(x)===(recordSource==='RANDOM'));
+  const s=getSchedules().filter(x=>getSource(x)===recordSource);
   const select=$('recordScheduleSelect'),current=select.value;
   select.innerHTML='<option value="">予定を選んでください</option>'+s.map(x=>`<option value="${escapeHTML(x.id)}">${escapeHTML(formatDate(x.date))}：${escapeHTML(x.title)}</option>`).join('');
   if(s.some(x=>String(x.id)===current))select.value=current;
@@ -497,7 +574,7 @@ $('photoInput').addEventListener('change',async e=>{
 $('recordForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const selectedId=$('recordScheduleSelect').value;
-  const schedule=getSchedules().find(s=>String(s.id)===selectedId&&isRandom(s)===(recordSource==='RANDOM'));
+  const schedule=getSchedules().find(s=>String(s.id)===selectedId&&getSource(s)===recordSource);
   if(!schedule){alert('まず登録済みの予定を選んでね。');return;}
   const button=e.target.querySelector('button[type="submit"]');button.disabled=true;button.textContent='保存中…';
   let createdPhotoId=null;
@@ -507,7 +584,8 @@ $('recordForm').addEventListener('submit',async e=>{
     const records=loadData(STORE.records);
     records.push({id:uid('record'),title:$('recordTitle').value.trim(),date:$('recordDate').value,
       duration:$('recordDuration').value,mood:$('recordMood').value,memo:$('recordMemo').value.trim(),photoIds,
-      source:recordSource,sourceCategory:schedule.category||'',sourceType:schedule.activityType||''});
+      source:recordSource,sourceCategory:schedule.category||'',sourceType:schedule.activityType||'',
+      eventUrl:safeEventUrl(schedule.eventUrl),eventPlace:recordSource==='LOCAL'?schedule.place||'':''});
     if(!records.at(-1).title)throw new Error('体験の内容を入力してね。');
     saveData(STORE.records,records);
     // 記録が保存された後で、実施済みの予定を削除する。
@@ -597,6 +675,8 @@ async function openRecordDetail(id){
     <h2 style="margin-top:8px">${escapeHTML(r.title)}</h2>
     ${r.source?`<div class="schedule-source">きっかけ：${escapeHTML(r.source)}${r.sourceType?' ・ '+escapeHTML(r.sourceType):''}</div>`:''}
     ${r.sourceCategory?`<div class="detail-text" style="margin-top:6px;color:#858477">${escapeHTML(r.sourceCategory)}</div>`:''}
+    ${r.eventPlace?`<div class="detail-label">場所</div><div class="detail-text">${escapeHTML(r.eventPlace)}</div>`:''}
+    ${safeEventUrl(r.eventUrl)?`<a class="local-event-link" href="${escapeHTML(safeEventUrl(r.eventUrl))}" target="_blank" rel="noopener noreferrer">イベント情報を見る ↗</a>`:''}
     <div id="detailPhoto"></div>
     ${r.duration?`<div class="detail-label">所要時間</div><div class="detail-text">${escapeHTML(r.duration)}</div>`:''}
     ${r.mood?`<div class="detail-label">気分</div><div class="detail-text">${escapeHTML(r.mood)}</div>`:''}
@@ -785,7 +865,7 @@ async function restoreBackup(e){
 $('restoreInput').addEventListener('change',restoreBackup);
 /* 初期表示 */
 $('scheduleDate').value=todayString();$('randomPlanDate').value=todayString();
-$('randomStart').value='10:00';$('randomEnd').value='11:00';$('recordDate').value=todayString();
+$('randomStart').value='10:00';$('randomEnd').value='11:00';$('localPlanDate').value=todayString();$('recordDate').value=todayString();
 renderSchedules();renderPhotoPreview();renderLastBackupDate();renderSettings();changeRandom();renderLocalPreview();refreshScheduleChoices();
 </script>
 </body>
