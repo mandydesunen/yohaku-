@@ -98,6 +98,15 @@ nav button.active { color:var(--sage); font-weight:700; }
 .mood-row { display:grid; grid-template-columns:minmax(0,105px) minmax(0,1fr) 23px; align-items:center; gap:9px; margin:10px 0; font-size:11px; }
 .mood-track { background:#F0EDE7; height:9px; border-radius:9px; overflow:hidden; }
 .mood-fill { background:var(--sage); height:100%; border-radius:9px; }
+.reflect-search-controls { border-top:1px solid #eee9df; padding-top:8px; margin-top:12px; }
+.reflect-search-controls .form-group { margin:11px 0; }
+.reflect-search-controls input[type="search"] { appearance:none; -webkit-appearance:none; }
+.reflect-filter-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.reflect-filter-row > div { min-width:0; }
+.reflect-search-footer { display:flex; gap:10px; align-items:center; justify-content:space-between; min-height:30px; font-size:12px; color:#858477; }
+.reflect-clear { background:none; border:none; padding:5px 0; font-weight:650; color:var(--sage); font-size:12px; cursor:pointer; }
+.reflect-no-results { text-align:center; padding:25px 10px; color:#858477; font-size:12px; line-height:1.8; }
+.record-row:focus-visible { outline:2px solid var(--sage); outline-offset:2px; border-radius:6px; }
 button:disabled { cursor:default; opacity:.55; }
 .local-links { display:grid; gap:9px; margin:13px 0; }
 .local-search-link { display:block; text-decoration:none; text-align:center; padding:12px 10px; border:1px solid var(--beige); border-radius:11px; color:var(--sage); background:#FCFBF8; font-size:13px; font-weight:600; }
@@ -274,7 +283,22 @@ button:disabled { cursor:default; opacity:.55; }
 <section id="reflect" class="page">
   <h1>Reflect</h1><div class="subtitle">自分の日常を、振り返る。</div>
   <div class="card" id="reflectOverview"><h2>月の振り返り</h2><p class="muted">体験の記録から、少しずつ日々の変化を見つけよう。</p></div>
-  <div class="card"><h2>体験の記録</h2><div id="recordList" class="empty">日々の体験がここに集まります。</div></div>
+  <div class="card">
+    <h2>体験の記録</h2>
+    <div class="reflect-search-controls">
+      <div class="form-group"><label for="reflectSearch">キーワードで探す</label>
+        <input id="reflectSearch" type="search" placeholder="体験名・感想・場所など" autocomplete="off"></div>
+      <div class="reflect-filter-row">
+        <div class="form-group"><label for="reflectSourceFilter">体験のきっかけ</label>
+          <select id="reflectSourceFilter"><option value="">すべて</option><option value="MY TIME">MY TIME</option><option value="RANDOM">RANDOM</option><option value="LOCAL">LOCAL</option><option value="自由記録">以前の自由記録</option></select></div>
+        <div class="form-group"><label for="reflectPhotoFilter">写真</label>
+          <select id="reflectPhotoFilter"><option value="">すべて</option><option value="yes">写真あり</option><option value="no">写真なし</option></select></div>
+      </div>
+      <div class="reflect-search-footer"><span id="reflectSearchCount" aria-live="polite"></span>
+        <button type="button" id="reflectClearFilters" class="reflect-clear" hidden>条件をクリア</button></div>
+    </div>
+    <div id="recordList" class="empty">日々の体験がここに集まります。</div>
+  </div>
   <div id="recordDetail" class="card hidden"></div>
 </section>
 
@@ -359,6 +383,7 @@ let currentRandomActivity=null,randomHistory=[],lastCategory='',lastType='',rand
 let recordSource='MY TIME',selectedPhoto=null,photoPreviewUrl=null;
 let editingRecordId=null,editSelectedPhoto=null,editOriginalPhotoId=null,editPreviewUrl=null;
 let dbPromise=null,recordRenderToken=0,reflectMonth='';
+let reflectSearchText='',reflectSourceValue='',reflectPhotoValue='';
 let recordThumbUrls=[];
 let editingScheduleId=null,editingScheduleReturnPage='mytime';
 function uid(prefix){return prefix+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);}
@@ -751,35 +776,95 @@ function renderReflectSummary(records){
   });
 }
 function clearRecordThumbUrls(){for(const u of recordThumbUrls)URL.revokeObjectURL(u);recordThumbUrls=[];}
-async function renderRecords(){
+function reflectSource(r){
+  return r.source==='RANDOM'?'RANDOM':r.source==='LOCAL'?'LOCAL':r.source==='自由記録'?'自由記録':'MY TIME';
+}
+function getFilteredRecords(records){
+  const query=reflectSearchText.normalize('NFKC').toLocaleLowerCase('ja').trim();
+  return records.filter(r=>{
+    if(reflectSourceValue && reflectSource(r)!==reflectSourceValue)return false;
+    const photo=!!r.photoIds?.length;
+    if(reflectPhotoValue==='yes'&&!photo)return false;
+    if(reflectPhotoValue==='no'&&photo)return false;
+    if(!query)return true;
+    const text=[r.title,r.memo,r.eventPlace,r.sourceCategory,r.source,formatDate(r.date)].join(' ').normalize('NFKC').toLocaleLowerCase('ja');
+    return text.includes(query);
+  });
+}
+async function loadMonthThumbnails(details,token){
+  if(!details.open||details.dataset.photosLoaded==='true'||details.dataset.photosLoading==='true')return;
+  details.dataset.photosLoading='true';
+  const ids=[...details.querySelectorAll('[data-photo-id]')];
+  for(const holder of ids){
+    if(token!==recordRenderToken||!details.isConnected||!details.open){delete details.dataset.photosLoading;return;}
+    let blob=null;
+    try{blob=await getPhoto(holder.dataset.photoId);}catch(e){}
+    if(token!==recordRenderToken||!details.isConnected){delete details.dataset.photosLoading;return;}
+    if(!blob)continue;
+    const url=URL.createObjectURL(blob);
+    recordThumbUrls.push(url);
+    const img=document.createElement('img');img.className='record-thumb';img.src=url;img.alt='記録写真';
+    holder.replaceWith(img);
+  }
+  details.dataset.photosLoaded='true';
+  delete details.dataset.photosLoading;
+}
+function renderRecordList(){
   const token=++recordRenderToken;
-  clearRecordThumbUrls();closeRecordDetail();
+  clearRecordThumbUrls();
   const all=loadRecordsWithIds().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  renderReflectSummary(all);
-  if(!all.length){$('recordList').className='empty';$('recordList').innerHTML='まだ記録はありません。<br>Discoverで予定を立てて、体験を残してみよう。';return;}
-  const groups={};for(const r of all){const key=monthKey(r.date);(groups[key]??=[]).push(r);}
+  const filtered=getFilteredRecords(all);
+  const hasFilter=!!(reflectSearchText.trim()||reflectSourceValue||reflectPhotoValue);
+  $('reflectSearchCount').textContent=hasFilter?`${filtered.length} / ${all.length}件の記録`:`全${all.length}件の記録`;
+  $('reflectClearFilters').hidden=!hasFilter;
+  const list=$('recordList');
+  if(!all.length){list.className='empty';list.innerHTML='まだ記録はありません。<br>Discoverで予定を立てて、体験を残してみよう。';return;}
+  if(!filtered.length){list.className='reflect-no-results';list.textContent='一致する記録がありません。検索条件を変えてみてね。';return;}
+  const groups={};
+  for(const r of filtered){const key=monthKey(r.date);(groups[key]??=[]).push(r);}
   const keys=Object.keys(groups).sort((a,b)=>b.localeCompare(a));
-  $('recordList').className='';
-  $('recordList').innerHTML=keys.map(key=>`
-    <details class="month-group" data-month="${escapeHTML(key)}" ${key===reflectMonth?'open':''}>
+  list.className='';
+  list.innerHTML=keys.map((key,index)=>`
+    <details class="month-group" data-month="${escapeHTML(key)}" ${hasFilter||key===reflectMonth||(index===0&&!reflectMonth)?'open':''}>
       <summary class="month-summary">${escapeHTML(monthLabel(key))}<span class="month-count">${groups[key].length}件</span></summary>
       <div class="month-records">${groups[key].map(r=>`
-        <div class="record-row" data-record-id="${escapeHTML(r.id)}">
-          <div class="no-image" id="thumb_${escapeHTML(r.id)}">No image</div>
+        <div class="record-row" data-record-id="${escapeHTML(r.id)}" tabindex="0" role="button" aria-label="${escapeHTML(r.title)}の詳細を表示">
+          <div class="no-image" ${r.photoIds?.[0]?`data-photo-id="${escapeHTML(r.photoIds[0])}"`:''}>No image</div>
           <div class="record-info"><strong>${escapeHTML(r.title)}</strong><small>${escapeHTML(formatDate(r.date))}${r.mood?' ・ '+escapeHTML(r.mood):''}</small></div>
           <div class="record-arrow">›</div>
         </div>`).join('')}</div>
     </details>`).join('');
-  for(const r of all){
-    if(token!==recordRenderToken)return;
-    if(!r.photoIds?.length)continue;
-    let blob=null;try{blob=await getPhoto(r.photoIds[0]);}catch(e){}
-    if(token!==recordRenderToken)return;
-    const holder=$('thumb_'+r.id);if(!blob||!holder)continue;
-    const url=URL.createObjectURL(blob);recordThumbUrls.push(url);
-    const img=document.createElement('img');img.className='record-thumb';img.src=url;img.alt='記録写真';holder.replaceWith(img);
-  }
+  list.querySelectorAll('.month-group[open]').forEach(details=>loadMonthThumbnails(details,token));
 }
+async function renderRecords(){
+  closeRecordDetail();
+  const all=loadRecordsWithIds().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  renderReflectSummary(all);
+  renderRecordList();
+}
+function syncReflectFilters(){
+  reflectSearchText=$('reflectSearch').value;
+  reflectSourceValue=$('reflectSourceFilter').value;
+  reflectPhotoValue=$('reflectPhotoFilter').value;
+  renderRecordList();
+}
+$('reflectSearch').addEventListener('input',syncReflectFilters);
+$('reflectSourceFilter').addEventListener('change',syncReflectFilters);
+$('reflectPhotoFilter').addEventListener('change',syncReflectFilters);
+$('reflectClearFilters').addEventListener('click',()=>{
+  $('reflectSearch').value='';$('reflectSourceFilter').value='';$('reflectPhotoFilter').value='';
+  syncReflectFilters();
+});
+$('recordList').addEventListener('toggle',e=>{
+  const details=e.target;
+  if(details.matches?.('.month-group')&&details.open)loadMonthThumbnails(details,recordRenderToken);
+},true);
+$('recordList').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const item=e.target.closest('[data-record-id]');
+  if(!item)return;
+  e.preventDefault();openRecordDetail(item.dataset.recordId);
+});
 $('recordList').addEventListener('click',e=>{
   const item=e.target.closest('[data-record-id]');if(item)openRecordDetail(item.dataset.recordId);
 });
