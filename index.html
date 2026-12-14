@@ -124,6 +124,12 @@ button:disabled { cursor:default; opacity:.55; }
 .local-info { font-size:12px; line-height:1.8; color:#858477; margin:10px 0; }
 .local-event-link { display:inline-block; font-size:12px; color:var(--sage); margin-top:7px; overflow-wrap:anywhere; }
 .local-region { background:var(--ivory); border-radius:12px; padding:13px; font-size:13px; line-height:1.7; }
+.local-source-heading { margin:17px 0 8px; font-size:13px; font-weight:650; }
+.local-link-note { display:block; margin-top:4px; font-size:11px; font-weight:400; color:#858477; line-height:1.5; }
+.local-search-link { text-align:left; padding:12px 14px; }
+.local-search-link:focus-visible { outline:2px solid var(--sage); outline-offset:3px; }
+.local-unset { font-size:12px; color:#858477; line-height:1.8; padding:8px 0; }
+
 .choice-row.three { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
 .choice-row.three .choice { font-size:11px; padding:12px 3px; }
 
@@ -493,18 +499,41 @@ function renderLocalPreview(){
   }
   $('localAction').innerHTML='<button class="action" type="button" onclick="showPage(\'localplan\')">イベントを探す・予定を登録する　›</button>';
 }
+/* LOCAL全国対応：検索結果と確認済み公式ページを区別する */
+function buildLocalSources(settings){
+  const prefecture=(settings.prefecture||'').trim().slice(0,40);
+  const city=(settings.city||'').trim().slice(0,60);
+  const region=[prefecture,city].filter(Boolean).join(' ');
+  const google=q=>'https://www.google.com/search?q='+encodeURIComponent(q);
+  const sources=[];
+  const add=(label,detail,url)=>sources.push({label,detail,url});
+  if(!region) return {region,sources};
+
+  // ユーザー指定の地名から検索語を組み立てる。自治体URLの推測はしない。
+  add('近くのイベントを探す','開催日や週末の催しを地域名で検索',google(region+' イベント 開催 週末'));
+  add('市区町村の公式イベント情報','自治体の公式案内を検索（公式ページへの直接リンクではありません）',google(region+' 自治体 公式 イベント カレンダー site:lg.jp'));
+  add('地元の観光協会・催し','地域の観光協会や観光案内所のイベント情報を検索',google(region+' 観光協会 イベント 公式'));
+  if(prefecture){
+    add('都道府県の観光イベント','県・道・府・都の公式観光情報を検索',google(prefecture+' 公式 観光 イベント'));
+  }
+  add('全国の観光イベント','日本観光振興協会の全国観光情報サイトを開く','https://www.japan47go.travel/ja');
+
+  // 直接リンクは実在を確認した地域に限定する（部分一致の誤判定を避ける）。
+  const nagoya=/名古屋/.test(city);
+  const aichi=/愛知/.test(prefecture)||nagoya;
+  if(nagoya) add('名古屋市公式 イベントカレンダー','名古屋市公式サイトを直接開く','https://www.city.nagoya.jp/event_calendar.html');
+  if(aichi) add('Aichi Now イベント検索','愛知県公式観光サイトを直接開く','https://aichinow.pref.aichi.jp/events');
+  return {region,sources};
+}
 function renderLocalPage(){
   const settings=loadSettings();
-  const region=[settings.prefecture,settings.city].filter(Boolean).join(' ');
-  $('localRegionLabel').textContent=region?'設定中の地域：'+region:'地域が未設定です。My Pageで設定すると、近くのイベントを検索しやすくなります。';
-  const query=(region||'近くの地域')+' イベント 開催日 週末';
-  const links=[{label:'地域のイベントを検索する',url:'https://www.google.com/search?q='+encodeURIComponent(query)}];
-  if(settings.prefecture.includes('愛知') || settings.city.includes('名古屋')){
-    links.push({label:'名古屋市公式 イベントカレンダー',url:'https://www.city.nagoya.jp/event_calendar.html'});
-    links.push({label:'愛知県公式観光 イベント検索',url:'https://www.aichinow.pref.aichi.jp/events'});
-    links.push({label:'名古屋コンシェルジュ イベント',url:'https://www.nagoya-info.jp/event/'});
+  const {region,sources}=buildLocalSources(settings);
+  $('localRegionLabel').textContent=region?'設定中の地域：'+region:'地域が未設定です。My Pageで都道府県・市区町村を設定してください。';
+  if(!region){
+    $('localSearchLinks').innerHTML='<p class="local-unset">地域を設定すると、その地域のイベント・自治体・観光協会などの検索先が自動的に切り替わります。</p><button type="button" class="secondary" onclick="showPage(\'mypage\')">My Pageで地域を設定する</button>';
+    return;
   }
-  $('localSearchLinks').innerHTML=links.map(l=>`<a class="local-search-link" href="${escapeHTML(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(l.label)} ↗</a>`).join('');
+  $('localSearchLinks').innerHTML='<p class="local-source-heading">'+escapeHTML(region)+' のイベント情報</p>'+sources.map(l=>`<a class="local-search-link" href="${escapeHTML(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(l.label)} ↗<span class="local-link-note">${escapeHTML(l.detail)}</span></a>`).join('')+'<p class="local-info">検索結果や外部サイトには古い情報も含まれます。開催日・予約・参加条件は主催者の公式案内で確認してね。</p>';
 }
 
 function createSchedule(form,source){
@@ -1013,7 +1042,7 @@ function saveSettings(){
   const settings={interests:[...document.querySelectorAll('input[name="interest"]:checked')].map(el=>el.value),
     prefecture:$('settingPrefecture').value.trim(),city:$('settingCity').value.trim()};
   try{localStorage.setItem(STORE.settings,JSON.stringify(settings));$('settingsStatus').textContent='設定を保存しました。';
-    resetRandomHistory();changeRandom();renderLocalPreview();}
+    resetRandomHistory();changeRandom();renderLocalPreview();if($('localplan').classList.contains('active'))renderLocalPage();}
   catch(e){$('settingsStatus').textContent='保存できませんでした。';}
 }
 /* フォーマット1との互換性を維持したバックアップ・復元 */
