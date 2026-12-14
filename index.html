@@ -85,6 +85,17 @@ nav button.active { color:var(--sage); font-weight:700; }
 .backup-date { font-size:15px; font-weight:650; margin:8px 0 5px; }
 .backup-note,.setting-description,.muted { font-size:12px; line-height:1.7; color:#858477; }
 .restore-label { display:block; width:100%; margin-top:10px; padding:13px; border:1px solid var(--beige); border-radius:12px; background:transparent; color:var(--charcoal); text-align:center; font-size:13px; cursor:pointer; }
+/* データ管理 */
+.backup-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin:14px 0; }
+.backup-number { background:var(--ivory); border-radius:12px; padding:12px 6px; text-align:center; }
+.backup-number strong { display:block; color:var(--sage); font-size:21px; }
+.backup-number span { display:block; color:#858477; font-size:11px; margin-top:3px; }
+.backup-status { font-size:12px; line-height:1.7; color:var(--sage); min-height:18px; margin:11px 0; overflow-wrap:anywhere; }
+.backup-preview { border:1px solid #e5dfd4; border-radius:13px; padding:15px; margin-top:15px; background:#FCFBF8; }
+.backup-preview h3 { margin:0 0 9px; font-size:15px; }
+.backup-warning { font-size:12px; color:#9C6C5E; line-height:1.7; padding:10px 12px; background:#FAF0EB; border-radius:10px; }
+.backup-actions { display:flex; gap:8px; }
+.backup-actions button { min-width:0; flex:1; }
 .interest-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
 .interest-option { display:flex; align-items:center; gap:9px; min-width:0; padding:12px 10px; border:1px solid var(--beige); border-radius:11px; background:#FCFBF8; font-size:12px; line-height:1.4; }
 .interest-option input { width:17px; height:17px; flex:0 0 17px; accent-color:var(--sage); margin:0; }
@@ -290,7 +301,7 @@ button:disabled { cursor:default; opacity:.55; }
         <input id="reflectSearch" type="search" placeholder="体験名・感想・場所など" autocomplete="off"></div>
       <div class="reflect-filter-row">
         <div class="form-group"><label for="reflectSourceFilter">体験のきっかけ</label>
-          <select id="reflectSourceFilter"><option value="">すべて</option><option value="MY TIME">MY TIME</option><option value="RANDOM">RANDOM</option><option value="LOCAL">LOCAL</option><option value="自由記録">以前の自由記録</option></select></div>
+          <select id="reflectSourceFilter"><option value="">すべて</option><option value="MY TIME">MY TIME</option><option value="RANDOM">RANDOM</option><option value="LOCAL">LOCAL</option></select></div>
         <div class="form-group"><label for="reflectPhotoFilter">写真</label>
           <select id="reflectPhotoFilter"><option value="">すべて</option><option value="yes">写真あり</option><option value="no">写真なし</option></select></div>
       </div>
@@ -320,11 +331,23 @@ button:disabled { cursor:default; opacity:.55; }
     <button class="primary" type="button" onclick="saveSettings()">設定を保存する</button><div id="settingsStatus" class="setting-status" aria-live="polite"></div>
   </div>
   <div class="card">
-    <h2>データ管理</h2><div class="schedule-detail">前回のバックアップ</div><div id="lastBackupDate" class="backup-date">未作成</div>
-    <div class="backup-note">記録・予定・写真をまとめてバックアップできます。</div>
-    <button class="primary" type="button" onclick="createBackup()">バックアップを保存する</button>
-    <label class="restore-label" for="restoreInput">バックアップから復元する</label><input id="restoreInput" type="file" accept=".json,application/json">
-    <div class="backup-note">復元すると、現在の記録・予定・写真はバックアップの内容に置き換わります。大切なデータは、復元前にバックアップしてください。</div>
+    <h2>データ管理</h2>
+    <p class="setting-description">予定・記録・写真・設定を1つのファイルにまとめて保存できます。機種変更時の引き継ぎにも使えます。</p>
+    <div class="backup-summary" id="backupCurrentSummary" aria-label="保存されているデータの件数"></div>
+    <div class="schedule-detail">前回のバックアップ作成</div>
+    <div id="lastBackupDate" class="backup-date">未作成</div>
+    <p class="backup-note" id="backupReminder">データはこのブラウザに保存されています。定期的にファイルへバックアップしてね。</p>
+    <button class="primary" id="backupCreateButton" type="button" onclick="createBackup()">バックアップファイルを作成</button>
+    <div id="backupStatus" class="backup-status" role="status" aria-live="polite"></div>
+    <p class="backup-note">作成したJSONファイルは「ファイル」アプリなどの安全な場所に保管してね。バックアップ作成後、実際に保存されたか確認してください。</p>
+    <div style="border-top:1px solid #eee9df;margin:22px 0 16px"></div>
+    <h2>バックアップから復元</h2>
+    <p class="setting-description">ファイルを選ぶと、まず中身を確認できます。この時点では現在のデータは変わりません。</p>
+    <label class="restore-label" for="restoreInput">バックアップファイルを選ぶ</label>
+    <input id="restoreInput" type="file" accept=".json,application/json">
+    <div id="restorePreview" class="backup-preview hidden"></div>
+    <div id="restoreStatus" class="backup-status" role="status" aria-live="polite"></div>
+    <p class="backup-note">復元を実行すると現在の予定・記録・写真・設定が置き換わります。実行前に現在のデータをバックアップしてください。</p>
   </div>
 </section>
 </main>
@@ -993,12 +1016,29 @@ function saveSettings(){
     resetRandomHistory();changeRandom();renderLocalPreview();}
   catch(e){$('settingsStatus').textContent='保存できませんでした。';}
 }
-/* 従来のフォーマット1の JSON バックアップと互換。 */
+/* フォーマット1との互換性を維持したバックアップ・復元 */
 function formatBackupDate(value){
   if(!value)return '未作成';const d=new Date(value);if(Number.isNaN(d.getTime()))return '未作成';
   return `${d.getFullYear()}年${String(d.getMonth()+1).padStart(2,'0')}月${String(d.getDate()).padStart(2,'0')}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 }
-function renderLastBackupDate(){$('lastBackupDate').textContent=formatBackupDate(localStorage.getItem(STORE.backup));}
+function renderBackupSummary(){
+  const records=loadData(STORE.records),schedules=loadData(STORE.schedules);
+  const photoCount=records.filter(r=>Array.isArray(r.photoIds)&&r.photoIds.length).length;
+  $('backupCurrentSummary').innerHTML=`
+    <div class="backup-number"><strong>${schedules.length}</strong><span>予定</span></div>
+    <div class="backup-number"><strong>${records.length}</strong><span>記録</span></div>
+    <div class="backup-number"><strong>${photoCount}</strong><span>写真付き記録</span></div>`;
+}
+function renderLastBackupDate(){
+  const last=localStorage.getItem(STORE.backup);
+  $('lastBackupDate').textContent=formatBackupDate(last);
+  renderBackupSummary();
+  const days=last?Math.floor((Date.now()-new Date(last).getTime())/86400000):null;
+  $('backupReminder').textContent=days===null||!Number.isFinite(days)
+    ?'まだバックアップを作成していません。最初の1件を記録したら保存するのがおすすめです。'
+    :days>=30?`前回の作成から約${days}日。新しいバックアップを保存しておくと安心です。`
+    :'新しい記録や予定を追加したら、バックアップを更新しておくと安心です。';
+}
 async function getAllPhotosForBackup(){const db=await openPhotoDB();return new Promise((resolve,reject)=>{
   const req=db.transaction('photos','readonly').objectStore('photos').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);
 });}
@@ -1016,56 +1056,126 @@ async function clearAllPhotos(){const db=await openPhotoDB();return new Promise(
   const tx=db.transaction('photos','readwrite');tx.objectStore('photos').clear();tx.oncomplete=()=>resolve();
   tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
 });}
+let stagedRestore=null;
+function setBackupBusy(busy){
+  $('backupCreateButton').disabled=busy;
+  $('restoreInput').disabled=busy;
+  const confirmButton=$('restoreConfirmButton');if(confirmButton)confirmButton.disabled=busy;
+}
 async function createBackup(){
+  if($('backupCreateButton').disabled)return;
+  setBackupBusy(true);$('backupStatus').textContent='写真を含めてバックアップを作成しています…';
   try{
+    const stored=await getAllPhotosForBackup();
     const photos=[];
-    for(const item of await getAllPhotosForBackup())if(item.blob)photos.push({id:item.id,data:await blobToDataURL(item.blob)});
+    for(const item of stored)if(item.blob)photos.push({id:item.id,data:await blobToDataURL(item.blob)});
     const createdAt=new Date().toISOString();
-    const backup={app:'YOHaku',formatVersion:1,createdAt,records:loadData(STORE.records),
-      schedules:loadData(STORE.schedules),settings:loadSettings(),photos};
+    const records=loadData(STORE.records),schedules=loadData(STORE.schedules);
+    // 従来の formatVersion:1 を維持して以前のYOHakuとの互換性を保つ。
+    const backup={app:'YOHaku',formatVersion:1,createdAt,records,schedules,settings:loadSettings(),photos};
     const blob=new Blob([JSON.stringify(backup)],{type:'application/json'}),url=URL.createObjectURL(blob);
     const a=document.createElement('a');a.href=url;a.download='YOHaku_backup_'+createdAt.slice(0,10)+'.json';
-    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
     localStorage.setItem(STORE.backup,createdAt);renderLastBackupDate();
-    alert('バックアップファイルを作成しました。\n「ファイル」アプリなどで保存先を確認してね。');
-  }catch(err){console.error(err);alert('バックアップを作成できませんでした。');}
+    $('backupStatus').textContent=`バックアップを作成しました（予定${schedules.length}件・記録${records.length}件・写真${photos.length}枚）。「ファイル」アプリで保存先を確認してください。`;
+  }catch(err){console.error(err);$('backupStatus').textContent='バックアップを作成できませんでした。保存容量とブラウザの設定を確認してね。';}
+  finally{setBackupBusy(false);}
 }
-async function restoreBackup(e){
-  const file=e.target.files?.[0];if(!file)return;
+function validateRestoreData(data){
+  if(!data||data.app!=='YOHaku'||data.formatVersion!==1||
+    !Array.isArray(data.records)||!Array.isArray(data.schedules)||!Array.isArray(data.photos))
+    throw new Error('対応していないバックアップです。');
+  if(data.records.some(r=>!r||typeof r!=='object'||Array.isArray(r))||
+    data.schedules.some(s=>!s||typeof s!=='object'||Array.isArray(s)))
+    throw new Error('予定または記録のデータが壊れています。');
+  const photos=[];const ids=new Set();
+  for(const item of data.photos){
+    if(!item||typeof item.id!=='string'||!item.id||typeof item.data!=='string'||ids.has(item.id))
+      throw new Error('写真データが不正または重複しています。');
+    ids.add(item.id);
+    photos.push({id:item.id,blob:dataURLToBlob(item.data)});
+  }
+  const missingPhotoIds=new Set();
+  for(const r of data.records){
+    if(r.photoIds!==undefined && !Array.isArray(r.photoIds))throw new Error('記録の写真情報が正しくありません。');
+    for(const id of r.photoIds||[])if(!ids.has(id))missingPhotoIds.add(id);
+  }
+  const s=data.settings||{};
+  const settings={interests:Array.isArray(s.interests)?s.interests:[],
+    prefecture:typeof s.prefecture==='string'?s.prefecture:'',
+    city:typeof s.city==='string'?s.city:''};
+  return {data,photos,settings,missingPhotoCount:missingPhotoIds.size};
+}
+async function restoreBackup(event){
+  const file=event.target.files?.[0];
+  stagedRestore=null;
+  $('restorePreview').classList.add('hidden');$('restorePreview').innerHTML='';
+  $('restoreStatus').textContent='';
+  if(!file)return;
+  $('restoreStatus').textContent='ファイルの内容を確認しています…';
   try{
     if(file.size>100*1024*1024)throw new Error('ファイルサイズが100MBを超えています。');
-    const backup=JSON.parse(await file.text());
-    if(backup.app!=='YOHaku'||backup.formatVersion!==1||!Array.isArray(backup.records)||!Array.isArray(backup.schedules)||!Array.isArray(backup.photos))throw new Error('対応していないバックアップです。');
-    const photos=backup.photos.map(item=>{
-      if(!item||typeof item.id!=='string'||typeof item.data!=='string')throw new Error('写真データの形式が正しくありません。');
-      return {id:item.id,blob:dataURLToBlob(item.data)};
-    });
-    const s=backup.settings||{};
-    const settings={interests:Array.isArray(s.interests)?s.interests:[],prefecture:typeof s.prefecture==='string'?s.prefecture:'',city:typeof s.city==='string'?s.city:''};
-    if(!confirm('現在の記録・予定・写真・設定をバックアップの内容に置き換えます。\nこの操作は取り消せません。\n\n復元しますか？'))return;
-    // 保存の前に容量を確かめ、途中失敗時にも可能な限り復元前データを保護する。
-    const originalRecords=localStorage.getItem(STORE.records),originalSchedules=localStorage.getItem(STORE.schedules),originalSettings=localStorage.getItem(STORE.settings);
-    const originalPhotos=await getAllPhotosForBackup();
+    const parsed=JSON.parse(await file.text());
+    stagedRestore=validateRestoreData(parsed);
+    const b=stagedRestore.data;
+    $('restorePreview').innerHTML=`
+      <h3>復元するファイルの内容</h3>
+      <div class="schedule-detail">${escapeHTML(file.name)}<br>作成日時：${escapeHTML(formatBackupDate(b.createdAt))}</div>
+      <div class="backup-summary">
+        <div class="backup-number"><strong>${b.schedules.length}</strong><span>予定</span></div>
+        <div class="backup-number"><strong>${b.records.length}</strong><span>記録</span></div>
+        <div class="backup-number"><strong>${stagedRestore.photos.length}</strong><span>写真</span></div>
+      </div>
+      ${stagedRestore.missingPhotoCount?`<p class="backup-warning">注意：${stagedRestore.missingPhotoCount}件の写真参照がファイル内に見つかりません。復元後に表示できない写真がある可能性があります。</p>`:''}
+      <p class="backup-warning">復元すると現在のデータがすべて置き換わります。元のデータを残すには、先に「バックアップファイルを作成」を実行してください。</p>
+      <div class="backup-actions">
+        <button class="secondary" type="button" id="restoreCancelButton">やめる</button>
+        <button class="primary" type="button" id="restoreConfirmButton">復元を実行</button>
+      </div>`;
+    $('restorePreview').classList.remove('hidden');
+    $('restoreCancelButton').onclick=()=>{
+      stagedRestore=null;$('restorePreview').classList.add('hidden');
+      $('restoreStatus').textContent='復元をキャンセルしました。現在のデータはそのままです。';
+    };
+    $('restoreConfirmButton').onclick=commitRestore;
+    $('restoreStatus').textContent='ファイルの確認ができました。内容を確認してから復元してください。';
+  }catch(err){console.error(err);stagedRestore=null;$('restoreStatus').textContent='このファイルは復元できません：'+err.message;}
+  finally{event.target.value='';}
+}
+async function commitRestore(){
+  if(!stagedRestore)return;
+  if(!confirm('現在の予定・記録・写真・設定を置き換えます。\n復元前のバックアップは保存しましたか？\n\n復元を実行しますか？'))return;
+  const {data,photos,settings}=stagedRestore;
+  setBackupBusy(true);$('restoreStatus').textContent='復元中です。画面を閉じないでください…';
+  // 書き換え前に旧データを退避。失敗した場合はできる限り元に戻す。
+  const original={records:localStorage.getItem(STORE.records),
+    schedules:localStorage.getItem(STORE.schedules),settings:localStorage.getItem(STORE.settings),
+    backup:localStorage.getItem(STORE.backup)};
+  try{
+    const oldPhotos=await getAllPhotosForBackup();
     try{
-      await clearAllPhotos();for(const p of photos)await putPhoto(p.id,p.blob);
-      saveData(STORE.records,backup.records);saveData(STORE.schedules,backup.schedules);
+      await clearAllPhotos();
+      for(const item of photos)await putPhoto(item.id,item.blob);
+      saveData(STORE.records,data.records);saveData(STORE.schedules,data.schedules);
       localStorage.setItem(STORE.settings,JSON.stringify(settings));
+      // 前回バックアップ日は「この端末で作成した日時」なので、復元元の作成日で上書きしない。
     }catch(error){
-      console.error('復元失敗。元のデータを復旧します。',error);
+      let recovered=true;
       try{
-        await clearAllPhotos();for(const p of originalPhotos)if(p.blob)await putPhoto(p.id,p.blob);
-        for(const [key,value] of [[STORE.records,originalRecords],[STORE.schedules,originalSchedules],[STORE.settings,originalSettings]]){
+        await clearAllPhotos();for(const item of oldPhotos)if(item.blob)await putPhoto(item.id,item.blob);
+        for(const [key,value] of [[STORE.records,original.records],[STORE.schedules,original.schedules],
+          [STORE.settings,original.settings],[STORE.backup,original.backup]]){
           if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);
         }
-      }catch(recoveryError){console.error('元データの復旧に失敗',recoveryError);}
-      throw error;
+      }catch(recoveryError){recovered=false;console.error('元データの復旧に失敗しました',recoveryError);}
+      throw new Error(recovered?'復元に失敗したため、元のデータへ戻しました。':'復元に失敗し、元のデータの復旧も完了できませんでした。バックアップファイルを大切に保管してください。');
     }
-    if(backup.createdAt&&!Number.isNaN(new Date(backup.createdAt).getTime()))localStorage.setItem(STORE.backup,backup.createdAt);
-    else localStorage.removeItem(STORE.backup);
+    stagedRestore=null;$('restorePreview').classList.add('hidden');
     renderLastBackupDate();renderSettings();resetRandomHistory();changeRandom();renderLocalPreview();renderSchedules();
-    alert('バックアップを復元しました。');showPage('mypage');
-  }catch(err){console.error(err);alert('復元できませんでした。\n'+err.message);}
-  finally{e.target.value='';}
+    $('restoreStatus').textContent=`復元できました（予定${data.schedules.length}件・記録${data.records.length}件・写真${photos.length}枚）。`;
+    alert('復元が完了しました。');
+  }catch(err){console.error(err);$('restoreStatus').textContent=err.message||'復元できませんでした。';}
+  finally{setBackupBusy(false);}
 }
 $('restoreInput').addEventListener('change',restoreBackup);
 /* 初期表示 */
